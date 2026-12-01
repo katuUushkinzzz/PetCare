@@ -1,3 +1,49 @@
+@keyframes hero-breeze {
+  35% {
+    rotate: var(--sway);
+  }
+  72% {
+    rotate: calc(var(--sway) * -0.4);
+  }
+}
+
+@keyframes hero-heartbeat {
+  8% {
+    scale: 1.09;
+  }
+  0%, 16%, 36%, 100% {
+    scale: 1;
+  }
+  24% {
+    scale: 1.05;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sprig-placement,
+  .hero-olive-placement,
+  .hero-branch {
+    --sway: 3deg;
+    transform-origin: 12% 18%;
+    animation: hero-breeze 3.8s ease-in-out infinite;
+  }
+
+  .hero-olive-placement {
+    --sway: -3deg;
+    transform-origin: 85% 15%;
+    animation-delay: 180ms;
+  }
+
+  .hero-branch {
+    transform-origin: 15% 92%;
+    animation-delay: 320ms;
+  }
+
+  .hero-heart-placement {
+    animation: hero-heartbeat 3.2s ease-in-out 650ms infinite;
+  }
+}
+
 .hero-sprig-placement {
   position: absolute;
   display: flex;
