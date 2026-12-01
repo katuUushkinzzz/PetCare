@@ -1,0 +1,383 @@
+.pet-categories {
+  background: var(--background);
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  height: 440px;
+  align-items: flex-start;
+  overflow: clip;
+  padding-inline: 72px;
+  padding-block: 60px;
+  position: relative;
+  flex-shrink: 0;
+  width: 1440px;
+}
+
+.footer-help-links {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pet-section-title {
+  text-box-edge: cap alphabetic;
+  text-box-trim: trim-both;
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 700;
+  line-height: 48px;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 40px;
+  white-space: nowrap;
+}
+
+.pet-controls {
+  align-content: stretch;
+  display: flex;
+  gap: 40px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pet-card {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pet-portrait {
+  grid-template-columns: max-content;
+  grid-template-rows: max-content;
+  display: inline-grid;
+  line-height: 0;
+  place-items: start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pet-cat-backdrop {
+  grid-column-start: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0;
+  margin-top: 11.65px;
+  position: relative;
+  grid-row-start: 1;
+  width: 176px;
+  height: 176px;
+}
+
+.pet-backdrop-angle {
+  scale: 1 -1;
+  flex: none;
+}
+
+.pet-backdrop-shape {
+  position: relative;
+  width: 176px;
+  height: 176px;
+}
+
+.pet-cat-frame {
+  grid-column-start: 1;
+  height: 188px;
+  margin-left: 0;
+  margin-top: 0;
+  overflow: clip;
+  position: relative;
+  grid-row-start: 1;
+  width: 196px;
+}
+
+.pet-cat-crop {
+  position: absolute;
+  height: 177px;
+  left: 14px;
+  top: 7.65px;
+  width: 162px;
+}
+
+.pet-cutout {
+  position: absolute;
+  inset: 0;
+  max-width: none;
+  object-fit: cover;
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+}
+
+.pet-cat-label {
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 600;
+  line-height: 20px;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 20px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pet-hamster-backdrop {
+  grid-column-start: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0;
+  margin-top: 8.65px;
+  position: relative;
+  grid-row-start: 1;
+  width: 176px;
+  height: 176px;
+}
+
+.pet-hamster-frame {
+  grid-column-start: 1;
+  height: 178px;
+  margin-left: 6.59px;
+  margin-top: 0;
+  position: relative;
+  grid-row-start: 1;
+  width: 174px;
+}
+
+.pet-label {
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 600;
+  line-height: 20px;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.pet-dog-layout {
+  grid-column-start: 1;
+  grid-template-columns: max-content;
+  grid-template-rows: max-content;
+  display: inline-grid;
+  margin-left: 0;
+  margin-top: 0;
+  place-items: start;
+  position: relative;
+  grid-row-start: 1;
+}
+
+.pet-dog-backdrop {
+  grid-column-start: 1;
+  display: flex;
+  height: 175.376px;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0;
+  margin-top: 0;
+  position: relative;
+  grid-row-start: 1;
+  width: 174.064px;
+}
+
+.pet-dog-shape {
+  height: 175.376px;
+  position: relative;
+  width: 174.064px;
+}
+
+.pet-dog-frame {
+  grid-column-start: 1;
+  height: 175.942px;
+  margin-left: 5.72px;
+  margin-top: 0.06px;
+  position: relative;
+  grid-row-start: 1;
+  width: 170.284px;
+}
+
+.pet-card-feathered {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pet-bird-backdrop {
+  grid-column-start: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 14.92px;
+  margin-top: 3.65px;
+  position: relative;
+  grid-row-start: 1;
+  width: 176px;
+  height: 176px;
+}
+
+.pet-bird-frame {
+  grid-column-start: 1;
+  height: 163px;
+  margin-left: 0;
+  margin-top: 0;
+  position: relative;
+  grid-row-start: 1;
+  width: 178px;
+}
+
+.pet-bird-photo {
+  position: absolute;
+  height: 100.2%;
+  left: -21.97%;
+  max-width: none;
+  top: -0.1%;
+  width: 137.64%;
+}
+
+.pet-card-compact {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pet-rabbit-backdrop {
+  grid-column-start: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 17.9px;
+  margin-top: 29px;
+  position: relative;
+  grid-row-start: 1;
+  width: 176px;
+  height: 176px;
+}
+
+.pet-rabbit-frame {
+  grid-column-start: 1;
+  margin-left: 0;
+  margin-top: 0;
+  overflow: clip;
+  position: relative;
+  grid-row-start: 1;
+  width: 205px;
+  height: 205px;
+}
+
+.pet-rabbit-crop {
+  position: absolute;
+  height: 181px;
+  left: -2.6px;
+  top: 21px;
+  width: 198px;
+}
+
+.pet-reptile-backdrop {
+  grid-column-start: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 21px;
+  margin-top: 0;
+  position: relative;
+  grid-row-start: 1;
+  width: 176px;
+  height: 176px;
+}
+
+.pet-reptile-frame {
+  grid-column-start: 1;
+  height: 145px;
+  margin-left: 0;
+  margin-top: 10.65px;
+  position: relative;
+  grid-row-start: 1;
+  width: 218px;
+}
+
+.pet-arrow,
+.catalog-page .pet-arrow {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--green);
+  cursor: pointer;
+}
+
+.pet-arrow img {
+  width: 24px;
+  height: 24px;
+}
+
+.pet-arrow.previous img {
+  transform: rotate(180deg);
+}
+
+.pet-window {
+  position: relative;
+  overflow: hidden;
+  width: calc(100% + 32px);
+  margin-inline: -16px;
+  flex: 1;
+}
+
+.pet-slot {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 6);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  transition: transform 320ms ease;
+  padding-bottom: 2px;
+}
+
+.pet-photo {
+  width: 176px;
+  height: 176px;
+  display: grid;
+  place-items: center;
+  background: url('./assets/imgVector4.svg') center/contain no-repeat;
+}
+
+.pet-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.pet-photo .guinea-pig {
+  width: 76%;
+  height: 76%;
+  align-self: end;
+  margin-bottom: 8px;
+}
+
+@media (prefers-reduced-motion:reduce) {
+  .pet-slot {
+    transition: none;
+  }
+}

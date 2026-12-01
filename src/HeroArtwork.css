@@ -1,0 +1,330 @@
+.hero-sprig-placement {
+  position: absolute;
+  display: flex;
+  height: 127px;
+  align-items: center;
+  justify-content: center;
+  left: -35px;
+  top: -22px;
+  width: 177px;
+}
+
+.hero-sprig-angle {
+  flex: none;
+  rotate: 90deg;
+}
+
+.hero-sprig {
+  height: 177px;
+  position: relative;
+  width: 127px;
+}
+
+.hero-peach-frame {
+  position: absolute;
+  height: 180px;
+  left: 695px;
+  top: 57px;
+  width: 280px;
+}
+
+.hero-peach-shape {
+  position: absolute;
+  inset: 14.31% 12.32% 53.99% 63.72%;
+}
+
+.hero-olive-placement {
+  position: absolute;
+  display: flex;
+  inset: -8.75% -1.59% 71.07% 86.69%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-olive-angle {
+  flex: none;
+  height: hypot(29.2269cqw,-75.7124cqh);
+  rotate: -158.56deg;
+  transform: skewX(2.8deg);
+  width: hypot(-70.7731cqw,-24.2876cqh);
+}
+
+.hero-artwork {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-sand-frame {
+  position: absolute;
+  height: 353px;
+  left: 833px;
+  top: 173px;
+  width: 476px;
+}
+
+.hero-heart-placement {
+  position: absolute;
+  display: flex;
+  inset: 31.64% -0.52% 47.67% 91.73%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-heart-angle {
+  flex: none;
+  height: hypot(-15.3521cqw,85.3658cqh);
+  rotate: 10.44deg;
+  transform: skewX(0.86deg);
+  width: hypot(84.6479cqw,14.6342cqh);
+}
+
+.hero-sand-shape {
+  position: absolute;
+  inset: 39.75% 0 0 61.73%;
+}
+
+.hero-paw-trail {
+  position: absolute;
+  inset: 75.04% 33.96% 7.81% 58.27%;
+  overflow: clip;
+}
+
+.hero-first-paw {
+  position: absolute;
+  display: flex;
+  inset: 45.05% 50.2% 7.77% 1.49%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-first-paw-angle {
+  flex: none;
+  height: hypot(20.2393cqw,70.619cqh);
+  rotate: -19.77deg;
+  transform: skewX(-3.4deg);
+  width: hypot(79.7607cqw,-29.381cqh);
+}
+
+.hero-second-paw {
+  position: absolute;
+  display: flex;
+  inset: 5.11% 5.5% 53.73% 51.21%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-second-paw-angle {
+  flex: none;
+  height: hypot(-15.3139cqw,77.235cqh);
+  rotate: 14.32deg;
+  transform: skewX(2.53deg);
+  width: hypot(84.6861cqw,22.765cqh);
+}
+
+.hero-dog-frame {
+  position: absolute;
+  inset: 13.67% -2.23% 0 47.7%;
+}
+
+.hero-dog {
+  position: absolute;
+  height: 100%;
+  left: 4.18%;
+  max-width: none;
+  top: 0;
+  width: 95.82%;
+}
+
+.hero-branch {
+  position: absolute;
+  height: 188px;
+  left: -26px;
+  overflow: clip;
+  top: 633px;
+  width: 159px;
+}
+
+.hero-branch-stem {
+  position: absolute;
+  inset: 8.33% 25.42% 6% 20.42%;
+}
+
+.hero-stem-inset {
+  position: absolute;
+  inset: -0.93% -1.74%;
+}
+
+.hero-leaves {
+  position: absolute;
+  display: contents;
+  inset: 2.77% 19.78% 16.38% -0.62%;
+}
+
+.hero-leaf-1 {
+  position: absolute;
+  display: flex;
+  inset: 68.03% 72.71% 16.38% -0.62%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-1-angle {
+  flex: none;
+  height: hypot(86.1573cqw,57.5078cqh);
+  rotate: -63.76deg;
+  transform: skewX(2.44deg);
+  width: hypot(13.8427cqw,-42.4922cqh);
+}
+
+.hero-leaf-1-inset {
+  position: absolute;
+  inset: -1.72% -4.91% -1.72% -4.85%;
+}
+
+.hero-leaf-2 {
+  position: absolute;
+  display: flex;
+  inset: 56.63% 43.7% 24% 26.5%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-2-angle {
+  flex: none;
+  height: hypot(-81.7046cqw,65.3186cqh);
+  rotate: 55.53deg;
+  transform: skewX(-2.91deg);
+  width: hypot(18.2954cqw,34.6814cqh);
+}
+
+.hero-leaf-2-inset {
+  position: absolute;
+  inset: -1.62% -4.65% -1.62% -4.68%;
+}
+
+.hero-leaf-3 {
+  position: absolute;
+  display: flex;
+  inset: 45.55% 61.1% 34.49% 8.39%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-3-angle {
+  flex: none;
+  height: hypot(82.3118cqw,67.9195cqh);
+  rotate: -54.51deg;
+  transform: skewX(2.95deg);
+  width: hypot(17.6882cqw,-32.0805cqh);
+}
+
+.hero-leaf-3-inset {
+  position: absolute;
+  inset: -1.56% -4.88% -1.56% -4.86%;
+}
+
+.hero-leaf-4 {
+  position: absolute;
+  display: flex;
+  inset: 38.92% 30% 42.62% 40.57%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-4-angle {
+  flex: none;
+  height: hypot(-83.6926cqw,66.7102cqh);
+  rotate: 56.55deg;
+  transform: skewX(-2.86deg);
+  width: hypot(16.3074cqw,33.2898cqh);
+}
+
+.hero-leaf-4-inset {
+  position: absolute;
+  inset: -1.62% -5.12% -1.62% -5.15%;
+}
+
+.hero-leaf-5 {
+  position: absolute;
+  display: flex;
+  inset: 28.28% 46.41% 52.55% 28.26%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-5-angle {
+  flex: none;
+  height: hypot(78.1493cqw,74.3562cqh);
+  rotate: -46.41deg;
+  transform: skewX(3.17deg);
+  width: hypot(21.8507cqw,-25.6438cqh);
+}
+
+.hero-leaf-5-inset {
+  position: absolute;
+  inset: -1.81% -5.86%;
+}
+
+.hero-leaf-6 {
+  position: absolute;
+  display: flex;
+  inset: 21.7% 20.54% 62.6% 55.83%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-6-angle {
+  flex: none;
+  height: hypot(-82.0369cqw,69.1276cqh);
+  rotate: 53.49deg;
+  transform: skewX(-2.99deg);
+  width: hypot(17.9631cqw,30.8724cqh);
+}
+
+.hero-leaf-6-inset {
+  position: absolute;
+  inset: -2.01% -6.42% -2.01% -6.45%;
+}
+
+.hero-leaf-7 {
+  position: absolute;
+  display: flex;
+  inset: 9.93% 32.69% 72.79% 49.43%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-7-angle {
+  flex: none;
+  height: hypot(69.8243cqw,82.5159cqh);
+  rotate: -33.52deg;
+  transform: skewX(2.99deg);
+  width: hypot(30.1757cqw,-17.4841cqh);
+}
+
+.hero-leaf-7-inset {
+  position: absolute;
+  inset: -2.23% -7.1% -2.23% -7.09%;
+}
+
+.hero-leaf-8 {
+  position: absolute;
+  display: flex;
+  inset: 2.77% 19.78% 83.4% 68.63%;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-leaf-8-angle {
+  flex: none;
+  height: hypot(-55.2205cqw,87.2516cqh);
+  rotate: 21.88deg;
+  transform: skewX(-2.29deg);
+  width: hypot(44.7795cqw,12.7484cqh);
+}
+
+.hero-leaf-8-inset {
+  position: absolute;
+  inset: -2.96% -7.69% -2.96% -7.78%;
+}

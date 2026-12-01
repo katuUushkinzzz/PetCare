@@ -1,0 +1,106 @@
+.product-card {
+  border: 0;
+  outline: 1px solid #f8f9fa;
+  outline-offset: -1px;
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  overflow: clip;
+  position: relative;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+
+.product-image-link {
+  position: absolute;
+  inset: 0;
+}
+
+.product-image {
+  background: var(--product-placeholder);
+  position: relative;
+  flex-shrink: 0;
+  width: 306px;
+  height: 306px;
+}
+
+.product-details {
+  align-content: stretch;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 20px;
+  position: relative;
+  flex-shrink: 0;
+  width: 306px;
+}
+
+.product-summary {
+  word-break: break-word;
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+  line-height: 20px;
+  position: relative;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.product-name {
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 600;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 20px;
+}
+
+.product-price {
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 500;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--price);
+  font-size: 16px;
+}
+
+.product-favorite {
+  background: #f8f9fa;
+  align-content: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: clip;
+  padding-inline: 4px;
+  padding-block: 2px;
+  position: relative;
+  border-radius: 50px;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.catalog-heart,
+.catalog-cart {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  padding: 0;
+}
+
+.catalog-heart {
+  position: absolute;
+  right: 14px;
+  top: 10px;
+  width: 28px;
+  height: 28px;
+}
+
+.catalog-page .catalog-cart {
+  background: var(--accent);
+  width: 40px;
+  height: 40px;
+}

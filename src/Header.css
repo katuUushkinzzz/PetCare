@@ -1,0 +1,309 @@
+.header-bar {
+  position: absolute;
+  background: white;
+  align-content: stretch;
+  filter: drop-shadow(0px 16px 6px rgba(0,0,0,0.03));
+  display: flex;
+  height: 78px;
+  align-items: center;
+  justify-content: space-between;
+  left: 45px;
+  padding-inline: 40px;
+  padding-block: 24px;
+  right: 45px;
+  border-radius: 40px;
+  top: 59px;
+}
+
+.header-wordmark {
+  word-break: break-word;
+  font-family: 'Poppins',sans-serif;
+  line-height: 0;
+  font-style: normal;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 24px;
+  white-space: nowrap;
+}
+
+.header-brand-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+}
+
+.header-menu {
+  align-content: stretch;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 107px;
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+  color: var(--text);
+  font-size: 20px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.menu-link-wide {
+  width: auto;
+  padding-inline: 10px;
+}
+
+.menu-link[aria-current="page"] {
+  color: var(--green);
+  border-bottom-color: currentColor;
+  font-weight: 600;
+}
+
+.header-menu-item {
+  align-content: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 10px;
+  padding-block: 4px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-menu-label {
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 500;
+  line-height: normal;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.header-actions {
+  align-content: stretch;
+  display: flex;
+  gap: 24px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+  width: 447px;
+}
+
+.header-search {
+  background: #efece6;
+  align-content: stretch;
+  display: flex;
+  gap: 8px;
+  height: 40px;
+  align-items: center;
+  padding-left: 16px;
+  padding-right: 5px;
+  padding-block: 9px;
+  position: relative;
+  border-radius: 20px;
+  flex-shrink: 0;
+  width: 280px;
+}
+
+.header-search-hint {
+  word-break: break-word;
+  flex: 1 0 0;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 400;
+  line-height: 20px;
+  min-width: 1px;
+  position: relative;
+  font-size: 16px;
+  color: rgba(41,39,43,0.6);
+}
+
+.header-search-trigger {
+  background: var(--green);
+  overflow: clip;
+  position: relative;
+  border-radius: 50px;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+}
+
+.header-search-icon {
+  position: absolute;
+  left: 4px;
+  width: 20px;
+  height: 20px;
+  top: 4px;
+}
+
+.header-tools {
+  align-content: stretch;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+  width: 136px;
+}
+
+.header-tool {
+  position: relative;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+}
+
+.header-small-icon {
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+}
+
+.header-heart-position {
+  position: absolute;
+  inset: 37.5% 6.46% -13.47% 6.45%;
+}
+
+.header-heart-inset {
+  position: absolute;
+  inset: -5.48% -4.78%;
+}
+
+.header-count {
+  position: absolute;
+  background: var(--green);
+  border-width: 1px;
+  border-style: solid;
+  border-color: white;
+  bottom: 75%;
+  align-content: stretch;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: 75%;
+  padding: 10px;
+  right: -25%;
+  border-radius: 50px;
+  top: -25%;
+}
+
+.header-count-value {
+  text-box-edge: cap alphabetic;
+  text-box-trim: trim-both;
+  word-break: break-word;
+  font-family: 'Inter Variable',sans-serif;
+  font-weight: 400;
+  line-height: 20px;
+  font-style: normal;
+  position: relative;
+  flex-shrink: 0;
+  font-size: 10px;
+  text-align: center;
+  color: white;
+  white-space: nowrap;
+}
+
+.header-contacts {
+  position: absolute;
+  align-content: stretch;
+  display: flex;
+  height: 72px;
+  align-items: flex-start;
+  justify-content: space-between;
+  left: 71px;
+  padding-block: 24px;
+  right: 71px;
+  top: -1px;
+}
+
+.header-contact-group {
+  align-content: stretch;
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-contact-text {
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 500;
+  line-height: 20px;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.header-email {
+  height: 24px;
+  position: relative;
+  flex-shrink: 0;
+  width: 153px;
+}
+
+.header-mail-icon {
+  position: absolute;
+  left: 0;
+  width: 24px;
+  height: 24px;
+  top: 0;
+}
+
+.header-email-text {
+  word-break: break-word;
+  position: absolute;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 500;
+  line-height: 20px;
+  left: 32px;
+  color: var(--text);
+  font-size: 16px;
+  top: 2px;
+  white-space: nowrap;
+}
+
+.header-mission {
+  align-content: stretch;
+  display: flex;
+  gap: 10px;
+  height: 20px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.header-mission-icon {
+  height: 19.2px;
+  position: relative;
+  flex-shrink: 0;
+  width: 24px;
+}
+
+.catalog-header .header-bar {
+  inset: 60px 46px auto;
+}
+
+.catalog-header .header-contacts {
+  inset: 0 72px auto;
+}
+
+.catalog-header {
+  position: relative;
+  height: 163px;
+}

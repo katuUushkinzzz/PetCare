@@ -1,0 +1,92 @@
+@import '@fontsource-variable/montserrat';
+@import '@fontsource-variable/inter';
+@import '@fontsource/poppins/600.css';
+
+* {
+  box-sizing: border-box;
+  border-width: 0;
+}
+
+body,
+p {
+  margin: 0;
+}
+
+body {
+  font-family: 'Montserrat Variable',sans-serif;
+}
+
+/* Цвета интерфейса */
+:root {
+  --accent: #D59B5D;
+  --text: #2D3A3A;
+  --background: #FAF8F5;
+  --product-placeholder: #EFECE6;
+  --green: #4C956C;
+  --muted: #5F6663;
+  --price: #367553;
+}
+
+.brand-lockup {
+  align-content: stretch;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.brand-accent {
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 700;
+  line-height: normal;
+  color: var(--accent);
+}
+
+.brand-name {
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.image-fill {
+  position: absolute;
+  display: block;
+  inset: 0;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+}
+
+.image-stretch {
+  display: block;
+  max-width: none;
+  width: 100%;
+  height: 100%;
+}
+
+.image-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.section-heading {
+  align-content: stretch;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  position: relative;
+  flex-shrink: 0;
+  width: 100%;
+}
+
+#root {
+  container-type: inline-size;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}

@@ -1,0 +1,269 @@
+.site-footer {
+  background: #efece6;
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 60px;
+  height: 400px;
+  align-items: flex-start;
+  overflow: clip;
+  padding: 72px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.footer-decoration {
+  position: absolute;
+  display: flex;
+  height: 219.176px;
+  align-items: center;
+  justify-content: center;
+  left: 1282px;
+  top: 325.94px;
+  width: 210.741px;
+}
+
+.footer-decoration-angle {
+  scale: 1 -1;
+  flex: none;
+  rotate: 12.88deg;
+}
+
+.footer-corner {
+  height: 185.08px;
+  position: relative;
+  width: 173.863px;
+}
+
+.footer-paws {
+  position: absolute;
+  inset: 2.14% 56.02% 9.49% 0.9%;
+}
+
+.footer-columns {
+  align-content: stretch;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  position: relative;
+  flex-shrink: 0;
+  width: 1296px;
+}
+
+.footer-intro {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  position: relative;
+  align-self: stretch;
+  flex-shrink: 0;
+}
+
+.footer-wordmark {
+  word-break: break-word;
+  font-family: 'Poppins',sans-serif;
+  line-height: 0;
+  font-style: normal;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 20px;
+  white-space: nowrap;
+}
+
+.footer-logo-icon {
+  height: 28.333px;
+  position: relative;
+  flex-shrink: 0;
+  width: 28.386px;
+}
+
+.footer-description {
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 400;
+  line-height: 1.283;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  width: 349px;
+}
+
+.footer-column {
+  word-break: break-word;
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  line-height: normal;
+  position: relative;
+  flex-shrink: 0;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.footer-heading {
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 600;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  text-overflow: ellipsis;
+}
+
+.footer-links {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 400;
+  gap: 16px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--muted);
+}
+
+.footer-link {
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  text-overflow: ellipsis;
+}
+
+.footer-contact-column {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.footer-support-title {
+  word-break: break-word;
+  font-family: 'Poppins',sans-serif;
+  font-weight: 600;
+  line-height: 0;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer-title-emphasis {
+  line-height: normal;
+}
+
+.footer-title-space {
+  font-family: 'Montserrat Variable',sans-serif;
+  line-height: normal;
+}
+
+.footer-support-link {
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 400;
+  line-height: normal;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer-contact-title {
+  word-break: break-word;
+  font-family: 'Poppins',sans-serif;
+  line-height: 0;
+  font-style: normal;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--text);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.footer-contact-label {
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.footer-contact-list {
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  height: 46px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.footer-contact-lines {
+  word-break: break-word;
+  align-content: stretch;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 400;
+  gap: 16px;
+  align-items: flex-start;
+  position: relative;
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.footer-phone {
+  line-height: 20px;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  text-overflow: ellipsis;
+}
+
+.footer-email {
+  line-height: normal;
+  overflow: hidden;
+  position: relative;
+  flex-shrink: 0;
+  text-overflow: ellipsis;
+}
+
+.footer-copyright {
+  text-box-edge: cap alphabetic;
+  text-box-trim: trim-both;
+  word-break: break-word;
+  font-family: 'Montserrat Variable',sans-serif;
+  font-weight: 400;
+  line-height: 26px;
+  position: relative;
+  flex-shrink: 0;
+  font-size: 14px;
+  color: rgba(139,144,140,0.5);
+  white-space: nowrap;
+}
+
+.footer-policy-space {
+  height: 25px;
+  position: relative;
+  flex-shrink: 0;
+  width: 263px;
+}
