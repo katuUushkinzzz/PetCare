@@ -119,6 +119,8 @@
 }
 
 .header-search-hint {
+  background: transparent;
+  padding: 0;
   word-break: break-word;
   flex: 1 0 0;
   font-family: 'Montserrat Variable',sans-serif;
@@ -130,7 +132,28 @@
   color: rgba(41,39,43,0.6);
 }
 
-.header-search-trigger {
+.header-search .header-search-clear {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  color: rgba(41, 39, 43, 0.6);
+  font: 500 26px/1 'Montserrat Variable', sans-serif;
+  cursor: pointer;
+}
+
+.header-search-hint:focus {
+  outline: none;
+}
+
+.header-search:has(.header-search-hint:focus-visible) {
+  box-shadow: 0 0 0 2px var(--green);
+}
+
+.header-search .header-search-trigger {
+  cursor: pointer;
   background: var(--green);
   overflow: clip;
   position: relative;
