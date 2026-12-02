@@ -20,6 +20,7 @@ import imgGroup9 from './assets/imgGroup9.svg'
 import Header from './Header'
 import Footer from './Footer'
 import ProductCard from './ProductCard'
+import { addToCart } from './cart'
 import useFavorites from './useFavorites'
 import { products } from './products'
 import './App.css'
@@ -196,7 +197,8 @@ export default function App() {
         <div className="bestsellers-grid" data-name="Cards">
           {products.map(product => <ProductCard key={product.id} product={product} productId={'hit-' + product.id}
             favorite={favorites.includes('hit-' + product.id)}
-            onFavorite={() => toggleFavorite('hit-' + product.id)} />)}
+            onFavorite={() => toggleFavorite('hit-' + product.id)}
+            onAdd={() => addToCart('hit-' + product.id)} />)}
         </div>
       </div>
       <Footer />

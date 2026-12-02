@@ -6,6 +6,7 @@ import imgAccountIcon1 from './assets/imgAccountIcon1.svg'
 import activeProfile from './assets/profile-active.svg'
 import imgVector from './assets/imgVector.svg'
 import activeHeart from './assets/favorites-active.svg'
+import { useCartCount } from './cart'
 import imgCartIcon1 from './assets/imgCartIcon1.svg'
 import imgPhone from './assets/imgPhone.svg'
 import imgMail from './assets/imgMail.svg'
@@ -16,7 +17,7 @@ function CountBadge({ count = 0 }) {
 }
 
 export default function Header({ catalog = false, account = false, favoritesPage = false, shelterHelp = false, about = false, favorites = 0 }) {
-  const cart = 0
+  const cart = useCartCount()
   const searchInput = useRef(null)
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get('q') || '')
 
