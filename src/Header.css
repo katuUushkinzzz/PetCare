@@ -327,6 +327,14 @@
 }
 
 .catalog-header {
-  position: relative;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  width: 100%;
   height: 163px;
+  background: var(--background);
+}
+
+main [id] {
+  scroll-margin-top: 175px;
 }

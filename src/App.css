@@ -11,6 +11,11 @@
   zoom: calc(100cqw / 1440px);
 }
 
+.home-page > .catalog-header {
+  margin-bottom: -163px;
+  background: var(--product-placeholder);
+}
+
 .hero {
   background: #efece6;
   border-width: 1px;

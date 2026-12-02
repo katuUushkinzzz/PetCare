@@ -28,8 +28,10 @@ export default function App() {
   const { favorites, toggleFavorite } = useFavorites()
   return (
     <div className="home-page" data-name="Главная страница">
-      <div className="hero" data-name="Hero">
+      <div className="catalog-header">
         <Header favorites={favorites.length} />
+      </div>
+      <div className="hero" data-name="Hero">
         <div className="hero-scene" data-name="Main_frame">
           <a href="/shelter-help" className="hero-action" data-name="Button">
             <span className="hero-action-label">
