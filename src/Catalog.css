@@ -74,6 +74,7 @@
 }
 
 .filters label input {
+  flex: 0 0 18px;
   margin: 0;
   width: 18px;
   height: 18px;
@@ -81,6 +82,7 @@
 }
 
 .filters small {
+  flex-shrink: 0;
   margin-left: auto;
   color: var(--accent);
 }
@@ -184,8 +186,9 @@
 .catalog-toolbar select {
   appearance: none;
   width: auto;
-  padding-right: 42px;
-  background: url('./assets/imgChevronDown.svg') right 10px center/24px no-repeat;
+  padding: 5px 32px 5px 10px;
+  font-size: 16px;
+  background: url('./assets/imgChevronDown.svg') right 8px center/18px no-repeat;
 }
 
 .catalog-grid {

@@ -8,7 +8,7 @@ import './Catalog.css'
 
 import { groups, catalogProducts } from './catalogProducts'
 import { addToCart } from './cart'
-const counts = { 'Категории товаров': [21, 28, 12, 80, 90, 24], 'Бренд': [28, 18, 16, 40, 28] }
+const pageSize = 12
 const sorting = {
   'Подешевле': (a, b) => a.amount - b.amount,
   'Подороже': (a, b) => b.amount - a.amount,
@@ -36,7 +36,8 @@ export default function Catalog() {
     Object.values(groups).every(options => !options.some(option => selected.includes(option)) ||
       item.tags.some(tag => options.includes(tag) && selected.includes(tag))))
   matches.sort(sorting[sort])
-  const visible = matches.slice((page - 1) * 12, page * 12)
+  const pageCount = Math.ceil(matches.length / pageSize)
+  const visible = matches.slice((page - 1) * pageSize, page * pageSize)
 
   function reset() {
     setSelected([]); setPage(1); setBrandQuery(''); setMaximum(100000); setMinimum(100); setBounds([100, 100000]); setPet(null)
@@ -62,11 +63,11 @@ export default function Catalog() {
           </section>}
           <fieldset><legend>{group}</legend>
             {group === 'Бренд' && <input className="brand-search" aria-label="Найти бренд" placeholder="Найти" value={brandQuery} onChange={e => setBrandQuery(e.target.value)} />}
-            {options.slice(0, expanded[group] ? options.length : [6,5,5,4][index]).map((option, i) =>
+            {options.slice(0, expanded[group] ? options.length : [6,5,5,4][index]).map(option =>
               (group !== 'Бренд' || option.toLowerCase().includes(brandQuery.toLowerCase())) &&
               <label key={option}><input type="checkbox" checked={selected.includes(option)} onChange={() => {
                 setSelected(selected.includes(option) ? selected.filter(v => v !== option) : [...selected, option]); setPage(1)
-              }} />{option}<small>{counts[group]?.[i]}</small></label>)}
+              }} />{option}<small>{catalogProducts.filter(product => product.tags.includes(option)).length}</small></label>)}
             {(index === 0 || index === 2) && <button className="show-all" onClick={() => setExpanded({...expanded, [group]: !expanded[group]})}>{expanded[group] ? 'Свернуть' : 'Показать все'}</button>}
           </fieldset>
         </div>)}
@@ -79,9 +80,9 @@ export default function Catalog() {
           favorite={favorites.includes(product.id)} onFavorite={() => toggleFavorite(product.id)}
           onAdd={() => addToCart(product.id)} />)}</div>
         {!visible.length && <p>По выбранным фильтрам товаров нет.</p>}
-        {matches.length > 12 && <nav className="pagination" aria-label="Страницы каталога">{[1, 2].map(n =>
+        {pageCount > 1 && <nav className="pagination" aria-label="Страницы каталога">{Array.from({ length: pageCount }, (_, index) => index + 1).map(n =>
           <button key={n} aria-current={page === n ? 'page' : undefined} onClick={() => changePage(n)}>{n}</button>)}
-          <button className="next" onClick={() => changePage(page === 1 ? 2 : 1)}>{page === 1 ? 'Далее' : 'Назад'}</button></nav>}
+          <button className="next" onClick={() => changePage(page < pageCount ? page + 1 : page - 1)}>{page < pageCount ? 'Далее' : 'Назад'}</button></nav>}
       </section>
     </main><Footer />
   </div>
