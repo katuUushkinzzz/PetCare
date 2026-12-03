@@ -190,7 +190,7 @@ export default function App() {
         </div>
       </div>
       <PetCategories />
-      <div className="bestsellers" data-name="Best selling products">
+      <div className="bestsellers" id="bestsellers" data-name="Best selling products">
         <p className="bestsellers-title">
           Хиты продаж
         </p>

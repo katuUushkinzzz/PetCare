@@ -50,9 +50,7 @@ export default function Footer() {
             </p>
             <div className="footer-links" data-name="Text">
               <a className="footer-link" href="/catalog">Каталог товаров</a>
-              <p className="footer-link">
-                Хиты продаж
-              </p>
+              <a className="footer-link" href="/#bestsellers">Хиты продаж</a>
               <a className="footer-link" href="/cart">Корзина</a>
               <p className="footer-link">
                 Мои заказы
