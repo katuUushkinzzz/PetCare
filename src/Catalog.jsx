@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import Header from './Header'
+import Footer from './Footer'
+import PetCategories from './PetCategories'
+import ProductCard from './ProductCard'
+import useFavorites from './useFavorites'
+import './Catalog.css'
+
+import { groups, catalogProducts } from './catalogProducts'
+import { addToCart } from './cart'
+const counts = { 'Категории товаров': [21, 28, 12, 80, 90, 24], 'Бренд': [28, 18, 16, 40, 28] }
+const sorting = {
+  'Подешевле': (a, b) => a.amount - b.amount,
+  'Подороже': (a, b) => b.amount - a.amount,
+  'Новинки': (a, b) => b.id - a.id,
+  'Популярные': (a, b) => b.purchases - a.purchases,
+  'С высоким рейтингом': (a, b) => b.rating - a.rating,
+}
+
+export default function Catalog() {
+  const [selected, setSelected] = useState([])
+  const [expanded, setExpanded] = useState({})
+  const [brandQuery, setBrandQuery] = useState('')
+  const [minimum, setMinimum] = useState(100)
+  const [maximum, setMaximum] = useState(100000)
+  const [bounds, setBounds] = useState([100, 100000])
+  const [sort, setSort] = useState('Популярные')
+  const [page, setPage] = useState(1)
+  const { favorites, toggleFavorite } = useFavorites()
+
+  const [pet, setPet] = useState(new URLSearchParams(location.search).get('pet'))
+  const query = (new URLSearchParams(location.search).get('q') || '').trim().toLowerCase()
+  const matches = catalogProducts.filter(item =>
+    [item.name, item.pet, ...item.tags].join(' ').toLowerCase().includes(query) &&
+    (!pet || item.pet === pet) && item.amount >= bounds[0] && item.amount <= bounds[1] &&
+    Object.values(groups).every(options => !options.some(option => selected.includes(option)) ||
+      item.tags.some(tag => options.includes(tag) && selected.includes(tag))))
+  matches.sort(sorting[sort])
+  const visible = matches.slice((page - 1) * 12, page * 12)
+
+  function reset() {
+    setSelected([]); setPage(1); setBrandQuery(''); setMaximum(100000); setMinimum(100); setBounds([100, 100000]); setPet(null)
+    history.replaceState(null, '', '/catalog')
+  }
+  function changePage(next) {
+    setPage(next)
+    document.getElementById('catalog-results').scrollIntoView()
+  }
+  return <div className="catalog-page">
+    <div className="catalog-header"><Header catalog favorites={favorites.length} /></div>
+    <PetCategories />
+    <main className="catalog-body">
+      <aside className="filters">
+        <div className="filter-heading"><strong>Фильтры</strong><button onClick={reset}>Сбросить</button></div>
+        {Object.entries(groups).map(([group, options], index) => <div key={group}>
+          {index === 1 && <section className="price-filter"><strong>Цена, ₽</strong>
+            <div className="price-range">
+              <input aria-label="Минимальная цена" type="range" min="100" max="100000" value={minimum} onChange={e => setMinimum(Math.min(maximum - 1, Number(e.target.value)))} />
+              <input aria-label="Максимальная цена" type="range" min="100" max="100000" value={maximum} onChange={e => setMaximum(Math.max(minimum + 1, Number(e.target.value)))} />
+            </div>
+            <div>{minimum} - {maximum} ₽ <button onClick={() => {setBounds([minimum, maximum]); setPage(1)}}>Применить</button></div>
+          </section>}
+          <fieldset><legend>{group}</legend>
+            {group === 'Бренд' && <input className="brand-search" aria-label="Найти бренд" placeholder="Найти" value={brandQuery} onChange={e => setBrandQuery(e.target.value)} />}
+            {options.slice(0, expanded[group] ? options.length : [6,5,5,4][index]).map((option, i) =>
+              (group !== 'Бренд' || option.toLowerCase().includes(brandQuery.toLowerCase())) &&
+              <label key={option}><input type="checkbox" checked={selected.includes(option)} onChange={() => {
+                setSelected(selected.includes(option) ? selected.filter(v => v !== option) : [...selected, option]); setPage(1)
+              }} />{option}<small>{counts[group]?.[i]}</small></label>)}
+            {(index === 0 || index === 2) && <button className="show-all" onClick={() => setExpanded({...expanded, [group]: !expanded[group]})}>{expanded[group] ? 'Свернуть' : 'Показать все'}</button>}
+          </fieldset>
+        </div>)}
+      </aside>
+      <section id="catalog-results">
+        <div className="catalog-toolbar"><span aria-live="polite">Показано {visible.length} из {matches.length} товаров{pet && ' · ' + pet}</span>
+          <select aria-label="Сортировка" value={sort} onChange={e => {setSort(e.target.value); setPage(1)}}>
+            {Object.keys(sorting).map(value => <option key={value}>{value}</option>)}</select></div>
+        <div className="catalog-grid">{visible.map(product => <ProductCard key={product.id} product={product}
+          favorite={favorites.includes(product.id)} onFavorite={() => toggleFavorite(product.id)}
+          onAdd={() => addToCart(product.id)} />)}</div>
+        {!visible.length && <p>По выбранным фильтрам товаров нет.</p>}
+        {matches.length > 12 && <nav className="pagination" aria-label="Страницы каталога">{[1, 2].map(n =>
+          <button key={n} aria-current={page === n ? 'page' : undefined} onClick={() => changePage(n)}>{n}</button>)}
+          <button className="next" onClick={() => changePage(page === 1 ? 2 : 1)}>{page === 1 ? 'Далее' : 'Назад'}</button></nav>}
+      </section>
+    </main><Footer />
+  </div>
+}
