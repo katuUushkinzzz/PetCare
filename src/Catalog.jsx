@@ -9,6 +9,8 @@ import './Catalog.css'
 import { groups, catalogProducts } from './catalogProducts'
 import { addToCart } from './cart'
 const pageSize = 12
+const minPrice = 0
+const maxPrice = 100000
 const sorting = {
   'Подешевле': (a, b) => a.amount - b.amount,
   'Подороже': (a, b) => b.amount - a.amount,
@@ -21,9 +23,9 @@ export default function Catalog() {
   const [selected, setSelected] = useState([])
   const [expanded, setExpanded] = useState({})
   const [brandQuery, setBrandQuery] = useState('')
-  const [minimum, setMinimum] = useState(100)
-  const [maximum, setMaximum] = useState(100000)
-  const [bounds, setBounds] = useState([100, 100000])
+  const [minimum, setMinimum] = useState(minPrice)
+  const [maximum, setMaximum] = useState(maxPrice)
+  const [bounds, setBounds] = useState([minPrice, maxPrice])
   const [sort, setSort] = useState('Популярные')
   const [page, setPage] = useState(1)
   const { favorites, toggleFavorite } = useFavorites()
@@ -40,7 +42,7 @@ export default function Catalog() {
   const visible = matches.slice((page - 1) * pageSize, page * pageSize)
 
   function reset() {
-    setSelected([]); setPage(1); setBrandQuery(''); setMaximum(100000); setMinimum(100); setBounds([100, 100000]); setPet(null)
+    setSelected([]); setPage(1); setBrandQuery(''); setMaximum(maxPrice); setMinimum(minPrice); setBounds([minPrice, maxPrice]); setPet(null)
     history.replaceState(null, '', '/catalog')
   }
   function changePage(next) {
@@ -56,8 +58,8 @@ export default function Catalog() {
         {Object.entries(groups).map(([group, options], index) => <div key={group}>
           {index === 1 && <section className="price-filter"><strong>Цена, ₽</strong>
             <div className="price-range">
-              <input aria-label="Минимальная цена" type="range" min="100" max="100000" value={minimum} onChange={e => setMinimum(Math.min(maximum - 1, Number(e.target.value)))} />
-              <input aria-label="Максимальная цена" type="range" min="100" max="100000" value={maximum} onChange={e => setMaximum(Math.max(minimum + 1, Number(e.target.value)))} />
+              <input aria-label="Минимальная цена" type="range" min={minPrice} max={maxPrice} value={minimum} onChange={e => setMinimum(Math.min(maximum - 1, Number(e.target.value)))} />
+              <input aria-label="Максимальная цена" type="range" min={minPrice} max={maxPrice} value={maximum} onChange={e => setMaximum(Math.max(minimum + 1, Number(e.target.value)))} />
             </div>
             <div>{minimum} - {maximum} ₽ <button onClick={() => {setBounds([minimum, maximum]); setPage(1)}}>Применить</button></div>
           </section>}
