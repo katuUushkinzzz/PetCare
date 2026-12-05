@@ -1,0 +1,70 @@
+.favorites-main {
+  min-height: 671px;
+  padding: 38px 55px 52px;
+}
+
+.favorites-nav,
+.favorites-heading {
+  display: flex;
+  align-items: center;
+}
+
+.favorites-nav {
+  justify-content: space-between;
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.favorites-nav strong,
+.favorites-heading h1 {
+  font-weight: 600;
+}
+
+.favorites-catalog {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: 30px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--green);
+}
+
+.favorites-catalog img {
+  width: 9px;
+}
+
+.favorites-heading {
+  gap: 10px;
+  margin-top: 25px;
+}
+
+.favorites-heading h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 49px;
+}
+
+.favorites-heading span {
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.favorites-subtitle {
+  margin: 6px 0 0 64px;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* Список товаров */
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(4,306px);
+  gap: 30px;
+  margin-top: 60px;
+}
+
+.favorites-empty {
+  margin: 60px 0 0 64px;
+  color: var(--muted);
+}
