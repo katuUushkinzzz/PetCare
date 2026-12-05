@@ -1,0 +1,287 @@
+.account-page {
+  zoom: calc(100cqw / 1440px);
+  width: 1440px;
+  margin: auto;
+  color: var(--text);
+  background: var(--background);
+}
+
+.account-main {
+  min-height: 886px;
+  padding: 38px 55px 45px;
+}
+
+.account-main nav {
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.account-main h1 {
+  margin: 9px 0 32px;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.account-main h2 {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.account-columns {
+  display: grid;
+  grid-template-columns: 214px 862px;
+  gap: 73px;
+  margin-left: 5px;
+}
+
+.account-main b {
+  font-weight: 600;
+}
+
+.account-main button {
+  cursor: pointer;
+  font: inherit;
+  color: var(--green);
+  background: transparent;
+  padding: 0;
+}
+
+/* Профиль и боковое меню */
+.account-identity,
+.account-pet {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.account-identity {
+  margin-bottom: 26px;
+  font-size: 20px;
+}
+
+.account-identity img {
+  width: 50px;
+  height: 50px;
+}
+
+.account-main small {
+  display: block;
+  color: var(--muted);
+  font-weight: 300;
+}
+
+.account-identity small {
+  margin-top: 4px;
+  font-size: 14px;
+}
+
+.account-main aside button,
+.exit-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 500;
+  width: 173px;
+  min-height: 25px;
+  margin-bottom: 15px;
+}
+
+.account-main aside button[aria-current] {
+  background: rgb(76 149 108 / 12%);
+  color: var(--green);
+  font-weight: 600;
+  border-radius: 3px;
+}
+
+.account-main aside button img,
+.exit-account img {
+  width: 25px;
+  height: 25px;
+  object-fit: contain;
+}
+
+.account-main hr {
+  border-top: 1px solid #ddd8ce;
+  margin: 16px 0;
+}
+
+/* Личные данные */
+.account-content {
+  padding-top: 0;
+}
+
+.account-hint {
+  font-size: 14px;
+  font-weight: 300;
+  color: var(--muted);
+  margin: 4px 0 24px;
+}
+
+.account-fields {
+  display: grid;
+  grid-template-columns: 400px 400px;
+  justify-content: space-between;
+  row-gap: 29px;
+}
+
+.account-main label {
+  display: grid;
+  gap: 3px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.account-main input {
+  padding: 0 16px;
+  height: 39px;
+  font: 400 15px 'Montserrat Variable',sans-serif;
+  color: var(--muted);
+  border: 1px solid #ddd8ce;
+  border-radius: 10px;
+  background: transparent;
+}
+
+.account-edit {
+  text-align: right;
+  border-top: 1px solid #ddd8ce;
+  margin-top: 38px;
+  padding-top: 10px;
+}
+
+.account-edit button,
+.account-pet button {
+  font-size: 15px;
+}
+
+.account-main .account-save,
+.account-main .pet-add {
+  border-radius: 12px;
+  height: 38px;
+  padding-inline: 20px;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.account-main .account-save {
+  color: white;
+  background: var(--green);
+}
+
+/* Питомцы */
+.account-pets {
+  margin: 62px 0 0 -8px;
+}
+
+.account-pet {
+  margin-top: 10px;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.account-pet img {
+  width: 66px;
+  height: 66px;
+}
+
+.account-pet small {
+  font-size: 10px;
+}
+
+.pet-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-inline-start: auto;
+}
+
+.pet-row-actions button {
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 10px;
+}
+
+.pet-row-actions .pet-edit {
+  padding-inline: 16px;
+  background: rgb(76 149 108 / 10%);
+  color: var(--price);
+  font-weight: 500;
+}
+
+.pet-edit:hover {
+  background: rgb(76 149 108 / 18%);
+}
+
+.pet-row-actions .pet-delete {
+  width: 36px;
+  color: var(--muted);
+  border: 1px solid #ddd8ce;
+}
+
+.pet-row-actions .pet-delete:hover {
+  color: #963e32;
+  border-color: currentColor;
+}
+
+.pet-row-actions button:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 2px;
+}
+
+.account-main .pet-add {
+  display: block;
+  width: fit-content;
+  margin: 8px auto 0;
+  border: 2px solid var(--green);
+  background: white;
+}
+
+.pet-editor {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.pet-editor label {
+  flex: 1;
+  min-width: 180px;
+}
+
+.pet-editor-actions {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 15px;
+}
+
+.pet-editor-actions .account-save {
+  min-width: 0;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+.pet-editor-actions .pet-remove {
+  margin-inline-start: auto;
+}
+
+.account-main .pet-remove {
+  color: var(--muted);
+}
+
+.pet-remove:hover {
+  text-decoration: underline;
+}
+
+.account-status {
+  font-size: 14px;
+  color: var(--green);
+  margin-top: 10px;
+}
