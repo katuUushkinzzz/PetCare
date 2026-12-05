@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+import AuthDialog from './AuthDialog'
+import { getSession } from './auth'
 import './Header.css'
 import imgLogo from './assets/imgLogo.svg'
 import imgSearch from './assets/imgSearch.svg'
@@ -20,6 +22,18 @@ export default function Header({ catalog = false, account = false, favoritesPage
   const cart = useCartCount()
   const searchInput = useRef(null)
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get('q') || '')
+  const [showAuth, setShowAuth] = useState(() => /^\/account\/?$/.test(location.pathname) && !getSession())
+
+  function openAccount(event) {
+    if (getSession()) return
+    event.preventDefault()
+    setShowAuth(true)
+  }
+
+  function dismissAuth() {
+    if (/^\/account\/?$/.test(location.pathname)) history.replaceState(null, '', '/')
+    setShowAuth(false)
+  }
 
   function clearSearch() {
     setQuery('')
@@ -56,7 +70,7 @@ export default function Header({ catalog = false, account = false, favoritesPage
               </button>
             </form>
             <div className="header-tools" data-name="Icons">
-              <a href="/account" className="header-tool" aria-label="Личный кабинет" aria-current={account ? 'page' : undefined}>
+              <a href="/account" className="header-tool" aria-label="Личный кабинет" aria-current={account ? 'page' : undefined} onClick={openAccount}>
                 <img alt="" className="image-fill" src={account ? activeProfile : imgAccountIcon1} />
               </a>
               <a href="/favorites" aria-label="Избранное" aria-current={favoritesPage ? 'page' : undefined} className="header-small-icon" data-name="heart">
@@ -102,6 +116,7 @@ export default function Header({ catalog = false, account = false, favoritesPage
             </p>
           </div>
         </div>
+        {showAuth && <AuthDialog onDismiss={dismissAuth} />}
     </header>
   )
 }

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
+import { getSession, signOut } from './auth'
 import userIcon from './assets/profile-user.svg'
 import orderIcon from './assets/profile-orders.svg'
 import helpIcon from './assets/profile-heart.svg'
@@ -15,12 +16,7 @@ const fields = [
   ['email', 'Электронная почта', 'email'], ['phone', 'Телефон', 'tel', '+7 (___)___-__-__'],
   ['city', 'Город', 'address-level2', 'Начните вводить город'],
 ]
-const initial = {
-  profile: {firstName:'Екатерина', lastName:'Злобина', email:'zlobi@sfedu.ru', phone:'', city:''},
-  pets: [{id:'demo', name:'Кличка', species:'Кошка', age:''}],
-}
 const tabs = [['Личные данные', userIcon], ['Мои заказы', orderIcon], ['Помощь приютам', helpIcon]]
-const storageKey = 'petcare.account'
 const agePlural = new Intl.PluralRules('ru')
 const ageUnits = { one: 'год', few: 'года', many: 'лет', other: 'года' }
 
@@ -32,13 +28,19 @@ function formatPetAge(age) {
   return value
 }
 
-function readAccount() {
+function readAccount(storageKey, user) {
+  const initial = {
+    profile: { firstName: user.firstName, lastName: '', email: user.email, phone: '', city: '' },
+    pets: [],
+  }
   try { return JSON.parse(localStorage.getItem(storageKey)) || initial }
   catch { return initial }
 }
 export default function Account() {
   const { favorites } = useFavorites()
-  const [account, setAccount] = useState(readAccount)
+  const user = getSession()
+  const storageKey = 'petcare.account:' + user.email
+  const [account, setAccount] = useState(() => readAccount(storageKey, user))
   const [profile, setProfile] = useState(account.profile)
   const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') === 'orders' ? 1 : 0)
   const [pet, setPet] = useState(null)
@@ -70,7 +72,7 @@ export default function Account() {
         <aside>
           <div className="account-identity"><img src={avatar} alt="" /><div><b>{account.displayName || 'Имя'}</b><small>Покупатель</small></div></div>
           {tabs.map(([label, icon], i) => <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => {setTab(i); setNotice('')}}><img src={icon} alt="" />{label}</button>)}
-          <hr/><a className="exit-account" href="/"><img src={exitIcon} alt="" />Выйти</a>
+          <hr/><a className="exit-account" href="/" onClick={signOut}><img src={exitIcon} alt="" />Выйти</a>
         </aside>
         {tab === 0 ? <div className="account-content">
           <section><h2>Личные данные</h2><p className="account-hint">Здесь можно обновить информацию о себе</p>

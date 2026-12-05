@@ -4,10 +4,11 @@ import './index.css'
 import App from './App.jsx'
 import Catalog from './Catalog.jsx'
 import Account from './Account.jsx'
+import { getSession } from './auth'
 
 const routes = {
   '/catalog': [Catalog, 'Каталог'],
-  '/account': [Account, 'Личный кабинет'],
+  '/account': getSession() ? [Account, 'Личный кабинет'] : [App, ''],
 }
 const [Page, title] = routes[location.pathname.replace(/\/$/, '')] || [App, '']
 if (title) document.title = title + ' — PetCare'
