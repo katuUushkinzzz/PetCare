@@ -4,7 +4,12 @@ import image11 from './assets/catalog-11.jpg'
 import image12 from './assets/catalog-12.jpg'
 import image13 from './assets/catalog-13.png'
 import image14 from './assets/catalog-14.webp'
+import grandinPhoto from './assets/catalog-grandin.jpg'
+import grandorfPhoto from './assets/catalog-grandorf.jpg'
+import abbaPhoto from './assets/catalog-abba.jpg'
+import trixiePhoto from './assets/catalog-trixie.jpg'
 import { products } from './products'
+import { catalogVariants } from './catalogVariants'
 
 export const groups = {
   'Категории товаров': [
@@ -79,6 +84,10 @@ const items = [
   { id: 58, photo: 44, name: 'Мышка для кошек', amount: 249, pet: 'Кошки', category: 'Игрушки' }, // https://4lapy.ru/catalog/koshki/igrushki-koshki/myshi/
   { id: 59, photo: 45, name: 'Луговое сено', amount: 115, pet: 'Кролики', category: 'Сено и травы' }, // https://100-roz.ru/product/%D1%81%D0%B5%D0%BD%D0%BE-%D0%BB%D1%83%D0%B3%D0%BE%D0%B2%D0%BE%D0%B5-%D0%BB%D0%B0%D0%BF%D1%83%D0%BB%D1%8F-500%D0%B3/
   { id: 60, photo: 46, name: 'Сушёный подорожник', amount: 150, pet: 'Кролики', category: 'Сено и травы' }, // https://bunnyhole.orgs.biz/
+  { id: 61, image: grandinPhoto, name: 'Grandin Sterilized, курица, 400 г', amount: 695, pet: 'Кошки', category: 'Корма', brand: 'Grandin' }, // https://4lapy.ru/catalog/koshki/korm-koshki/brand-grandin/
+  { id: 62, image: grandorfPhoto, name: 'GRANDORF Fresh, лосось, 400 г', amount: 1007, pet: 'Кошки', category: 'Корма', brand: 'GRANDORF' }, // https://petgroup.ru/product/suhoy-korm-grandorf-fresh-dlya-kotyat-svezhee-file-lososya-s-batatom-400g
+  { id: 63, image: abbaPhoto, name: 'Abba Holistic Adult Small, ягнёнок и индейка, 400 г', amount: 590, pet: 'Собаки', category: 'Корма', brand: 'Abba' },
+  { id: 64, image: trixiePhoto, name: 'Кликер Trixie Soft', amount: 440, pet: 'Собаки', category: 'Амуниция для дрессировки', brand: 'Trixie' }, // https://www.markvet.ru/brands/trixie/
 ]
 
 const catalogPhotos = import.meta.glob('./assets/catalog-extra/*.jpg', {
@@ -86,15 +95,27 @@ const catalogPhotos = import.meta.glob('./assets/catalog-extra/*.jpg', {
   import: 'default',
 })
 
+const variantPhotos = import.meta.glob('./assets/catalog-variants/*.jpg', {
+  eager: true,
+  import: 'default',
+})
+
 const purchases = [84, 36, 122, 57, 98, 44, 67, 105, 29, 73, 52, 93, 32, 61]
 const ratings = [4.6, 4.9, 4.5, 4.8, 4.7, 4.3, 5, 4.6, 4.8, 4.4, 4.7, 4.2, 4.5, 4.9]
 
-export const catalogProducts = items.map((item, index) => ({
+const variants = items.flatMap(item => (catalogVariants[item.id] ?? []).map((option, index) => ({
   ...item,
-  image: item.image ?? catalogPhotos[`./assets/catalog-extra/${item.photo}.jpg`] ??
+  id: 100 + item.id * 10 + index,
+  name: `${item.name}, ${option}`,
+})))
+
+export const catalogProducts = [...items, ...variants].map((item, index) => ({
+  ...item,
+  image: variantPhotos[`./assets/catalog-variants/${item.id}.jpg`] ??
+    item.image ?? catalogPhotos[`./assets/catalog-extra/${item.photo}.jpg`] ??
     products.find(product => product.id === item.imageId)?.image,
   price: item.amount.toLocaleString('ru-RU'),
-  purchases: purchases[index] ?? 10 + item.id % 20,
+  purchases: purchases[index] ?? 10 + (index * 37) % 120,
   rating: ratings[index] ?? 4.5,
   tags: [item.category, item.brand, 'Товары в наличии'].filter(Boolean),
 }))
