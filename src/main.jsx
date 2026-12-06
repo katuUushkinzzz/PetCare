@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.jsx'
 import Catalog from './Catalog.jsx'
 import Account from './Account.jsx'
+import AdminOrders from './AdminOrders.jsx'
 import { getSession, loadSession } from './auth'
 import Favorites from './Favorites.jsx'
 import Cart from './Cart.jsx'
@@ -11,6 +12,7 @@ import ProductPage from './ProductPage.jsx'
 import ShelterHelp from './ShelterHelp.jsx'
 
 const routes = {
+  '/admin/orders': [AdminOrders, 'Управление заказами'],
   '/shelter-help': [ShelterHelp, 'Помощь приютам'],
   '/catalog': [Catalog, 'Каталог'],
   '/favorites': [Favorites, 'Избранное'],

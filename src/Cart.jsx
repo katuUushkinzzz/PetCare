@@ -15,14 +15,14 @@ const formatPrice = amount => amount.toLocaleString('ru-RU') + ' ₽'
 
 export default function Cart() {
   const cart = useCart()
-  const { shelters, needs } = useShelters()
   const apiProducts = useApiProducts()
   const { favorites, toggleFavorite } = useFavorites()
+  const [orderId, setOrderId] = useState(null)
+  const { shelters, needs } = useShelters(orderId)
   const selectedNeeds = needs.filter(need => cart[need.id] > 0)
   const help = selectedNeeds.reduce((sum, need) => sum + cart[need.id], 0)
   const helpTotal = selectedNeeds.reduce((sum, need) => sum + cart[need.id] * need.price, 0)
   const [otherRecipient, setOtherRecipient] = useState(false)
-  const [orderId, setOrderId] = useState(null)
   const [checkoutError, setCheckoutError] = useState('')
   const [placing, setPlacing] = useState(false)
   const requestKey = useRef(null)
@@ -30,15 +30,16 @@ export default function Cart() {
   const lines = Object.entries(cart).flatMap(([id, quantity]) => {
     const productId = parseProductId(id)
     const product = apiProducts?.get(productId) ?? productById.get(productId)
-      return product ? [{ id, quantity, product, price: product.amount ?? (product.price == null ? null : Number(product.price)) }] : []
+    return product ? [{ id, quantity, product, price: product.amount ?? (product.price == null ? null : Number(product.price)) }] : []
   })
   const total = lines.reduce((sum, line) => sum + line.price * line.quantity, 0)
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0)
   const missingPrice = lines.some(line => line.price == null)
+  const hasPersonal = lines.length > 0
 
   async function placeOrder(event) {
     event.preventDefault()
-    if (placing || !user || !lines.length || missingPrice) return
+    if (placing || !user || (!hasPersonal && !help) || missingPrice) return
 
     const data = Object.fromEntries(new FormData(event.currentTarget))
     requestKey.current ??= crypto.randomUUID()
@@ -50,9 +51,11 @@ export default function Cart() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          ...data, otherRecipient,
+          ...data, otherRecipient: hasPersonal && otherRecipient,
+          payment: hasPersonal ? data.payment : 'reserve',
           requestKey: requestKey.current,
-          totalKopecks: lines.reduce((sum, line) => sum + Math.round(line.price * 100) * line.quantity, 0),
+          totalKopecks: lines.reduce((sum, line) => sum + Math.round(line.price * 100) * line.quantity, 0)
+            + selectedNeeds.reduce((sum, need) => sum + Math.round(need.price * 100) * cart[need.id], 0),
         }),
       })
       const result = await response.json()
@@ -126,9 +129,9 @@ export default function Cart() {
               </div>
               <div className="cart-line-summary">
                 <div className="cart-quantity" role="group" aria-label="Количество упаковок для приюта">
-                  <button type="button" aria-label="Уменьшить количество" disabled={!cart[need.id]} onClick={() => updateHelp(need, cart[need.id], -1)}>−</button>
+                  <button type="button" aria-label="Уменьшить количество" disabled={placing || !cart[need.id]} onClick={() => updateHelp(need, cart[need.id], -1)}>−</button>
                   <span>{cart[need.id] || 0}</span>
-                  <button type="button" aria-label="Увеличить количество" disabled={(cart[need.id] || 0) >= (need.available ?? available)} onClick={() => updateHelp(need, cart[need.id] || 0, 1)}>+</button>
+                  <button type="button" aria-label="Увеличить количество" disabled={placing || (cart[need.id] || 0) >= (need.available ?? available)} onClick={() => updateHelp(need, cart[need.id] || 0, 1)}>+</button>
                 </div>
                 <strong className="cart-price">{formatPrice((cart[need.id] || 0) * need.price)}</strong>
               </div>
@@ -140,46 +143,49 @@ export default function Cart() {
         <form className="cart-checkout" onChange={() => setCheckoutError('')} onSubmit={placeOrder}>
           <h2>Оформление заказа</h2>
           <fieldset disabled={placing}>
-            <legend>Получатель</legend>
+            <legend>{hasPersonal ? 'Получатель' : 'Контактные данные'}</legend>
             <div className="cart-fields">
               <label>Имя*<input name="firstName" required autoComplete="given-name" defaultValue={user?.firstName} /></label>
               <label>Фамилия<input name="lastName" autoComplete="family-name" /></label>
               <label>Телефон*<input name="phone" required type="tel" autoComplete="tel" /></label>
               <label>E-mail*<input name="email" required type="email" autoComplete="email" defaultValue={user?.email} /></label>
             </div>
-            <label className="cart-choice"><input type="checkbox" checked={otherRecipient} onChange={event => setOtherRecipient(event.target.checked)} />Будет получать другой человек</label>
-            {otherRecipient && <div className="cart-fields">
+            {hasPersonal && <label className="cart-choice"><input type="checkbox" checked={otherRecipient} onChange={event => setOtherRecipient(event.target.checked)} />Будет получать другой человек</label>}
+            {hasPersonal && otherRecipient && <div className="cart-fields">
               <label>Имя получателя*<input name="recipientName" required /></label>
               <label>Телефон получателя*<input name="recipientPhone" required type="tel" /></label>
             </div>}
           </fieldset>
-          <fieldset disabled={placing}>
+          {hasPersonal && <fieldset disabled={placing}>
             <legend>Доставка личных покупок</legend>
             <div className="cart-fields">
               <label className="cart-city">Город<input name="city" required={lines.length > 0} autoComplete="address-level2" /></label>
               <label>Улица и дом<input name="street" required={lines.length > 0} autoComplete="address-line1" /></label>
               <label>Квартира<input name="apartment" autoComplete="address-line2" /></label>
             </div>
-          </fieldset>
-          <fieldset disabled={placing}>
+          </fieldset>}
+          {hasPersonal && <fieldset disabled={placing}>
             <legend>Способ оплаты</legend>
             <label className="cart-choice"><input type="radio" name="payment" value="online" disabled />Картой онлайн</label>
             <label className="cart-choice"><input type="radio" name="payment" value="sbp" disabled />QR-код (СБП)</label>
             <label className="cart-choice"><input type="radio" name="payment" value="cash" defaultChecked />Наличными при получении</label>
-          </fieldset>
+          </fieldset>}
           <div className="cart-summary">
           <div><span>Личные покупки</span><span>{formatPrice(total)}</span></div>
           <div><span>Помощь приютам</span><span>{formatPrice(helpTotal)}</span></div>
           <div className="cart-total" aria-live="polite">
-            <div><strong>{help ? 'К оформлению:' : 'Итого:'}</strong><small>Товаров — {itemCount} шт.<br />Без учёта доставки</small></div>
-            <strong>{formatPrice(total)}</strong>
+            <div><strong>Итого:</strong><small>Товаров — {itemCount + help} шт.{hasPersonal && <><br />Без учёта доставки</>}</small></div>
+            <strong>{formatPrice(total + helpTotal)}</strong>
           </div>
           {missingPrice && <p>В сумму входят товары с указанной ценой</p>}
           </div>
-          {help > 0 && <p className="cart-checkout-note">Позиции для приютов пока остаются в корзине.</p>}
-          {user ? <button className="cart-submit" disabled={placing || !lines.length || missingPrice}>
-            {placing ? 'Оформляем заказ…' : 'Подтвердить заказ'}
-          </button> : <p className="cart-checkout-note"><a href="/account">Войдите</a>, чтобы оформить заказ из корзины аккаунта.</p>}
+          {(help > 0 || !user) && <div className="cart-checkout-note">
+            {help > 0 && <p>Товары для приютов будут зарезервированы. Онлайн-оплата не списывается.</p>}
+            {!user && <p><a href="/account">Войдите в аккаунт</a>, чтобы оформить заказ.</p>}
+          </div>}
+          {user && <button className="cart-submit" disabled={placing || (!hasPersonal && !help) || missingPrice}>
+            {placing ? 'Оформляем заказ…' : help && !hasPersonal ? 'Зарезервировать помощь' : 'Подтвердить заказ'}
+          </button>}
           {checkoutError && <p role="alert">{checkoutError}</p>}
           {orderId && <p role="status">Заказ №{orderId} оформлен. <a href="/account?tab=orders">Мои заказы</a></p>}
         </form>

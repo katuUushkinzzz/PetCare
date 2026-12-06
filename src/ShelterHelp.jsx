@@ -13,7 +13,8 @@ function NeedCard({ need, reserved, shelterName }) {
   const selected = Math.min(count, remaining)
   const received = need.received ?? 8
   const goal = need.goal ?? 20
-  const progress = Math.min(goal, received + reserved)
+  const confirmedReserve = need.reserved ?? 4
+  const progress = Math.min(goal, received + confirmedReserve + reserved)
   const percent = Math.round(progress / goal * 100)
   return <article className="need-card">
     <div className="need-image">
@@ -23,9 +24,9 @@ function NeedCard({ need, reserved, shelterName }) {
       <strong>{need.name}</strong>
       <small>{shelterName}{need.demo && ' · Пример потребности'}</small>
       <p className="need-price">{need.price} ₽ / шт.</p>
-      <div className="need-progress"><span>Получено и добавлено {progress} из {goal} уп.</span><span>{percent}%</span></div>
-      <progress value={progress} max={goal} aria-label="Получено и добавлено упаковок" />
-      <small>Зарезервировано {need.reserved ?? 4} уп.<br />Доступно {remaining} уп.</small>
+      <div className="need-progress"><span>Учтено {progress} из {goal} уп.</span><span>{percent}%</span></div>
+      <progress value={progress} max={goal} aria-label="Прогресс потребности приюта" />
+      <small>Получено {received} уп. · В резерве {confirmedReserve} уп.<br />Доступно {remaining} уп.</small>
       <div className="need-actions">
         <div className="need-quantity">
           <button aria-label="Уменьшить количество" disabled={selected <= 1} onClick={() => setCount(selected - 1)}>−</button>

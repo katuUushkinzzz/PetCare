@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { needs, shelters } from './shelterNeeds'
 
-export default function useShelters() {
+export default function useShelters(refreshKey = null) {
   const [data, setData] = useState({ needs, shelters })
 
   useEffect(() => {
@@ -20,7 +20,7 @@ export default function useShelters() {
     }
     load()
     return () => controller.abort()
-  }, [])
+  }, [refreshKey])
 
   return data
 }

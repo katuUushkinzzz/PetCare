@@ -327,3 +327,54 @@
 .account-orders ul {
   margin: 12px 0;
 }
+.account-admin-link {
+  display: inline-block;
+  margin: 8px 0;
+  color: var(--price);
+}
+
+.admin-order {
+  margin: 18px 0;
+  padding: 18px 22px;
+  border: 1px solid var(--product-placeholder);
+  border-radius: 14px;
+}
+
+.admin-order ul {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.admin-actions,
+.admin-receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px 14px;
+}
+
+.admin-receipt label {
+  display: grid;
+  gap: 4px;
+}
+
+.admin-receipt input,
+.admin-orders .admin-action {
+  padding: 7px 12px;
+  border: 1px solid var(--green);
+  border-radius: 10px;
+  font: inherit;
+}
+
+.admin-orders .admin-action {
+  background: var(--green);
+  color: white;
+  cursor: pointer;
+}
+
+.admin-orders .admin-action:disabled {
+  cursor: default;
+  opacity: .55;
+}

@@ -6,7 +6,7 @@ const scryptOptions = { N: 2 ** 17, r: 8, p: 1, maxmem: 160 * 1024 ** 2 }
 const cookieName = 'petcare_session'
 const cookieFlags = 'Path=/; HttpOnly; SameSite=Strict' +
   (process.env.NODE_ENV === 'production' ? '; Secure' : '')
-const userFields = 'id, first_name AS "firstName", email'
+const userFields = 'id, first_name AS "firstName", email, role'
 const routes = new Map([
   ['/api/auth/register', 'POST'],
   ['/api/auth/login', 'POST'],
@@ -48,7 +48,7 @@ export async function findSessionUser(pool, request) {
   if (!hash) return null
 
   const { rows: [user] } = await pool.query(
-    `SELECT u.id, u.first_name AS "firstName", u.email
+    `SELECT u.id, u.first_name AS "firstName", u.email, u.role
      FROM public.auth_sessions AS s JOIN public.users AS u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > now() AND u.is_active`, [hash],
   )
@@ -158,7 +158,7 @@ export function createAuthHandler(pool) {
           if (!await verifyPassword(password, account?.password_hash) || !account.is_active) {
             return send(401, { error: 'Неверная почта или пароль' })
           }
-          user = { id: account.id, firstName: account.firstName, email: account.email }
+          user = { id: account.id, firstName: account.firstName, email: account.email, role: account.role }
           await pool.query(
             'INSERT INTO public.auth_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)',
             [session.hash, user.id, session.expires],

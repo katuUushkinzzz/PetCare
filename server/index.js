@@ -6,6 +6,7 @@ import { createAccountHandler } from './account.js'
 import { createFavoritesHandler } from './favorites.js'
 import { createCartHandler } from './cart.js'
 import { createOrdersHandler } from './orders.js'
+import { createAdminOrdersHandler } from './admin-orders.js'
 import { listShelters } from './shelters.js'
 
 const pool = createPool()
@@ -14,6 +15,7 @@ const handleAccount = createAccountHandler(pool)
 const handleFavorites = createFavoritesHandler(pool)
 const handleCart = createCartHandler(pool)
 const handleOrders = createOrdersHandler(pool)
+const handleAdminOrders = createAdminOrdersHandler(pool)
 const port = Number(process.env.PETCARE_API_PORT ?? 3001)
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml' }
 
@@ -53,7 +55,7 @@ const server = createServer(async (request, response) => {
     response.end(JSON.stringify(data))
   }
 
-  const pathname = new URL(request.url, 'http://localhost').pathname
+  const { pathname, searchParams } = new URL(request.url, 'http://localhost')
   if (pathname.startsWith('/api/auth/')) return handleAuth(pathname, request, response, send)
   if (pathname === '/api/account' || pathname.startsWith('/api/account/')) {
     return handleAccount(pathname, request, response, send)
@@ -64,7 +66,10 @@ const server = createServer(async (request, response) => {
   if (pathname === '/api/cart' || pathname.startsWith('/api/cart/')) {
     return handleCart(pathname, request, response, send)
   }
-  if (pathname === '/api/orders') return handleOrders(request, response, send)
+  if (pathname === '/api/orders') return handleOrders(request, response, send, searchParams.get('scope') === 'help')
+  if (pathname === '/api/admin/orders' || pathname.startsWith('/api/admin/orders/')) {
+    return handleAdminOrders(pathname, request, response, send)
+  }
   if (pathname === '/api/shelters') {
     if (request.method === 'GET') return listShelters(pool, send)
     response.setHeader('Allow', 'GET')

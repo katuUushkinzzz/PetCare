@@ -3,7 +3,9 @@ import { createPool } from './db.js'
 
 const pool = createPool()
 try {
-  for (const migration of ['001-auth-sessions.sql', '002-pet-reported-age.sql', '003-order-recipient-phone.sql']) {
+  for (const migration of [
+    '001-auth-sessions.sql', '002-pet-reported-age.sql', '003-order-recipient-phone.sql', '004-order-fulfillment.sql',
+  ]) {
     const sql = await readFile(new URL('./db/' + migration, import.meta.url), 'utf8')
     await pool.query(sql)
   }

@@ -5,7 +5,7 @@ function text(value) {
 }
 
 export function createOrdersHandler(pool) {
-  return async function handleOrders(request, response, send) {
+  return async function handleOrders(request, response, send, helpOnly) {
     response.setHeader('Cache-Control', 'no-store')
     if (request.method !== 'GET' && request.method !== 'POST') {
       response.setHeader('Allow', 'GET, POST')
@@ -25,11 +25,14 @@ export function createOrdersHandler(pool) {
                   (o.delivery_cost + COALESCE(SUM(i.line_total), 0))::double precision AS total,
                   COALESCE(jsonb_agg(jsonb_build_object(
                     'sku', i.product_sku, 'name', i.product_name, 'quantity', i.quantity,
-                    'unitPrice', i.unit_price
+                    'unitPrice', i.unit_price, 'shelter', CASE WHEN i.need_id IS NOT NULL THEN i.recipient_name END,
+                    'transferStatus', t.status, 'received', t.received_quantity
                   ) ORDER BY i.id) FILTER (WHERE i.id IS NOT NULL), '[]'::jsonb) AS items
            FROM public.orders AS o
-           LEFT JOIN public.order_items AS i ON i.order_id = o.id
-           WHERE o.user_id = $1 GROUP BY o.id ORDER BY o.created_at DESC, o.id DESC`, [user.id],
+           JOIN public.order_items AS i ON i.order_id = o.id
+           LEFT JOIN public.help_transfers AS t ON t.order_item_id = i.id
+           WHERE o.user_id = $1 AND (NOT $2::boolean OR i.need_id IS NOT NULL)
+           GROUP BY o.id ORDER BY o.created_at DESC, o.id DESC`, [user.id, helpOnly],
         )
         return send(200, { orders: rows })
       }
@@ -51,10 +54,12 @@ export function createOrdersHandler(pool) {
           !text(data?.firstName) || contactName.length > 200 ||
           !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
           !contactPhone || contactPhone.length > 40 || !recipientName || recipientName.length > 200 ||
-          !recipientPhone || recipientPhone.length > 40 || !city || !street || address.length > 500) {
+          !recipientPhone || recipientPhone.length > 40 || address.length > 500) {
         return send(400, { error: 'Проверьте контактные данные и адрес доставки' })
       }
-      if (data.payment !== 'cash') return send(400, { error: 'Пока доступна оплата наличными при получении' })
+      if (data.payment !== 'cash' && data.payment !== 'reserve') {
+        return send(400, { error: 'Пока доступна оплата наличными при получении или резерв помощи' })
+      }
 
       const client = await pool.connect()
       try {
@@ -72,15 +77,24 @@ export function createOrdersHandler(pool) {
         }
 
         const { rows: lines } = await client.query(
-          `SELECT i.quantity, p.id, p.is_active, p.name,
+          `SELECT i.quantity, i.need_id AS "needId", p.id, p.is_active, p.name,
                   (p.price * 100)::double precision AS "priceKopecks"
            FROM public.cart_items AS i JOIN public.products AS p ON p.id = i.product_id
-           WHERE i.cart_id = $1 AND i.need_id IS NULL ORDER BY p.id
+           WHERE i.cart_id = $1 ORDER BY p.id, i.id
            FOR SHARE OF p`, [cart?.id ?? null],
         )
         if (!lines.length || lines.some(line => !line.is_active)) {
           await client.query('ROLLBACK')
           return send(409, { error: 'Корзина пуста или в ней есть недоступный товар' })
+        }
+        const hasPersonal = lines.some(line => line.needId === null)
+        if (hasPersonal && (!city || !street || data.payment !== 'cash')) {
+          await client.query('ROLLBACK')
+          return send(400, { error: 'Для личных покупок укажите адрес и оплату при получении' })
+        }
+        if (!hasPersonal && data.payment !== 'reserve') {
+          await client.query('ROLLBACK')
+          return send(400, { error: 'Для заказа помощи выберите резерв без онлайн-оплаты' })
         }
         const total = lines.reduce((sum, line) => sum + line.quantity * line.priceKopecks, 0)
         if (total !== data.totalKopecks) {
@@ -88,10 +102,33 @@ export function createOrdersHandler(pool) {
           return send(409, { error: 'Сумма корзины изменилась. Обновите страницу и проверьте её перед оформлением' })
         }
 
-        // Rows with inventory configured are reserved together with order creation.
+        const helpLines = lines.filter(line => line.needId !== null)
+        const { rows: lockedNeeds } = await client.query(
+          `SELECT id, target_quantity - received_quantity - reserved_quantity AS available
+           FROM public.shelter_needs WHERE id = ANY($1::bigint[]) ORDER BY id FOR UPDATE`,
+          [helpLines.map(line => line.needId)],
+        )
+        const quantitiesByNeed = new Map(lockedNeeds.map(need => [need.id, need.available]))
+        for (const line of helpLines) {
+          if ((quantitiesByNeed.get(line.needId) ?? 0) < line.quantity) {
+            await client.query('ROLLBACK')
+            return send(409, { error: `Потребность в товаре «${line.name}» изменилась. Проверьте количество в корзине` })
+          }
+          await client.query(
+            'UPDATE public.shelter_needs SET reserved_quantity = reserved_quantity + $2 WHERE id = $1',
+            [line.needId, line.quantity],
+          )
+        }
+
+        const quantitiesByProduct = new Map()
         for (const line of lines) {
+          const previousQuantity = quantitiesByProduct.get(line.id)?.quantity ?? 0
+          quantitiesByProduct.set(line.id, { name: line.name, quantity: previousQuantity + line.quantity })
+        }
+        const reservedProductIds = []
+        for (const [productId, line] of quantitiesByProduct) {
           const { rows: [stock] } = await client.query(
-            'SELECT quantity, reserved_quantity FROM public.inventory WHERE product_id = $1 FOR UPDATE', [line.id],
+            'SELECT quantity, reserved_quantity FROM public.inventory WHERE product_id = $1 FOR UPDATE', [productId],
           )
           if (!stock) continue
           if (stock.quantity - stock.reserved_quantity < line.quantity) {
@@ -100,24 +137,34 @@ export function createOrdersHandler(pool) {
           }
           await client.query(
             'UPDATE public.inventory SET reserved_quantity = reserved_quantity + $2 WHERE product_id = $1',
-            [line.id, line.quantity],
+            [productId, line.quantity],
           )
+          reservedProductIds.push(productId)
         }
 
         const { rows: [order] } = await client.query(
           `INSERT INTO public.orders (user_id, request_key, contact_name, contact_email, contact_phone, recipient_phone)
            VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-          [user.id, requestKey, contactName, email, contactPhone, recipientPhone],
+          [user.id, requestKey, contactName, email, contactPhone, hasPersonal ? recipientPhone : null],
         )
         await client.query(
-          `INSERT INTO public.order_items (order_id, product_id, quantity, unit_price,
-                                           product_name, product_sku, recipient_name, recipient_address)
-           SELECT $1, p.id, i.quantity, p.price, p.name, p.sku, $2, $3
-           FROM public.cart_items AS i JOIN public.products AS p ON p.id = i.product_id
-           WHERE i.cart_id = $4 AND i.need_id IS NULL`,
-          [order.id, recipientName, address, cart.id],
+          `WITH placed_items AS (
+             INSERT INTO public.order_items (order_id, product_id, need_id, quantity, unit_price,
+                                             product_name, product_sku, recipient_name, recipient_address, stock_reserved_quantity)
+             SELECT $1, p.id, i.need_id, i.quantity, p.price, p.name, p.sku,
+                    COALESCE(s.name, $2), COALESCE(s.address, $3),
+                    CASE WHEN p.id = ANY($5::bigint[]) THEN i.quantity ELSE 0 END
+             FROM public.cart_items AS i
+             JOIN public.products AS p ON p.id = i.product_id
+             LEFT JOIN public.shelter_needs AS n ON n.id = i.need_id
+             LEFT JOIN public.shelters AS s ON s.id = n.shelter_id
+             WHERE i.cart_id = $4 RETURNING id, need_id, quantity
+           )
+           INSERT INTO public.help_transfers (order_item_id, need_id, reserved_quantity)
+           SELECT id, need_id, quantity FROM placed_items WHERE need_id IS NOT NULL`,
+          [order.id, recipientName, address, cart.id, reservedProductIds],
         )
-        await client.query('DELETE FROM public.cart_items WHERE cart_id = $1 AND need_id IS NULL', [cart.id])
+        await client.query('DELETE FROM public.cart_items WHERE cart_id = $1', [cart.id])
         await client.query('COMMIT')
         return send(201, { orderId: order.id })
       } catch (error) {

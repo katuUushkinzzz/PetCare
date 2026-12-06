@@ -129,6 +129,7 @@ export default function Account() {
         <aside>
           <div className="account-identity"><img src={avatar} alt="" /><div><b>{account?.profile.firstName || user.firstName}</b><small>Покупатель</small></div></div>
           {tabs.map(([label, icon], i) => <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => {setTab(i); setNotice('')}}><img src={icon} alt="" />{label}</button>)}
+          {user.role === 'admin' && <a className="account-admin-link" href="/admin/orders">Управление заказами</a>}
           <hr/><a className="exit-account" href="/" onClick={exit}><img src={exitIcon} alt="" />Выйти</a>
           {exitError && <p role="alert">{exitError}</p>}
         </aside>
@@ -183,10 +184,7 @@ export default function Account() {
           {error ? <p className="account-status" role="alert">{error}</p> : <p className="account-status" role="status">{notice}</p>}
         </div> : <section className="account-content">
           {loadError ? <p role="alert">{loadError}</p> : <p role="status">Загружаем личные данные…</p>}
-        </section> : tab === 1 ? <AccountOrders /> : <section className="account-content">
-          <h2>Помощь приютам</h2>
-          <p className="account-hint">У вас пока нет пожертвований</p>
-        </section>}
+        </section> : <AccountOrders key={tab} helpOnly={tab === 2} />}
       </div>
     </main><Footer />
   </div>
