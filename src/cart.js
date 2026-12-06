@@ -1,21 +1,102 @@
-import { useSyncExternalStore } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
+import { getSession } from './auth'
 
 const key = 'petcare.cart'
-function quantities() {
-  try { return JSON.parse(localStorage.getItem(key)) || {} }
+let accountCart = { items: {}, loaded: false, error: '' }
+let loading
+let updates = Promise.resolve()
+
+function readLocal(storageKey) {
+  try { return JSON.parse(localStorage.getItem(storageKey)) || {} }
   catch { return {} }
 }
-export function changeQuantity(id, change) {
-  const cart = quantities()
-  const next = (cart[id] || 0) + change
-  if (next > 0) cart[id] = next
-  else delete cart[id]
-  localStorage.setItem(key, JSON.stringify(cart))
+
+function changeLocal(storageKey, id, change) {
+  const items = readLocal(storageKey)
+  const quantity = (items[id] || 0) + change
+  if (quantity > 0) items[id] = quantity
+  else delete items[id]
+  localStorage.setItem(storageKey, JSON.stringify(items))
   window.dispatchEvent(new Event(key))
 }
-export function addToCart(id) {
-  changeQuantity(id, 1)
+
+function updateAccount(next) {
+  accountCart = { ...accountCart, ...next }
+  window.dispatchEvent(new Event(key))
 }
+
+async function request(path = '', data) {
+  const response = await fetch('/api/cart' + path, data === undefined ? {} : {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.error ?? 'Не удалось обновить корзину')
+  return result
+}
+
+function loadAccountCart() {
+  if (accountCart.loaded) return Promise.resolve(true)
+  loading ??= request().then(({ items }) => {
+    updateAccount({ items: Object.fromEntries(items.map(({ sku, quantity }) => [sku, quantity])), loaded: true, error: '' })
+    return true
+  }).catch(() => {
+    updateAccount({ error: 'Не удалось загрузить корзину. Попробуйте ещё раз' })
+    return false
+  }).finally(() => { loading = undefined })
+  return loading
+}
+
+export function changeQuantity(id, change) {
+  if (!change) return Promise.resolve(false)
+  if (!getSession()) {
+    changeLocal(key, id, change)
+    return Promise.resolve(true)
+  }
+  return updateQuantity(id, { change })
+}
+
+function updateQuantity(id, data) {
+  updates = updates.then(async () => {
+    if (!await loadAccountCart()) return false
+    try {
+      const { sku, quantity } = await request('/items/' + encodeURIComponent(id), data)
+      const items = { ...accountCart.items }
+      if (quantity > 0) items[sku] = quantity
+      else delete items[sku]
+      updateAccount({ items, error: '' })
+      return true
+    } catch (error) {
+      updateAccount({ error: error instanceof SyntaxError ? 'Не удалось обновить корзину' : error.message })
+      return false
+    }
+  })
+  return updates
+}
+
+export function removeFromCart(id) {
+  if (getSession()) return updateQuantity(id, { remove: true })
+  return changeQuantity(id, -(readLocal(key)[id] || 0))
+}
+
+export function changeHelpQuantity(id, change) {
+  const user = getSession()
+  changeLocal(user ? key + '.help:' + user.id : key, id, change)
+}
+
+export function addToCart(id) {
+  return changeQuantity(id, 1)
+}
+
+export function refreshCart() {
+  updates = updates.then(() => {
+    updateAccount({ loaded: false })
+    return loadAccountCart()
+  })
+  return updates
+}
+
 function subscribe(refresh) {
   window.addEventListener(key, refresh)
   window.addEventListener('storage', refresh)
@@ -24,10 +105,28 @@ function subscribe(refresh) {
     window.removeEventListener('storage', refresh)
   }
 }
-export function useCartCount() {
-  return useSyncExternalStore(subscribe, () => Object.values(quantities()).reduce((sum, n) => sum + n, 0))
+
+function cartSnapshot() {
+  const user = getSession()
+  return JSON.stringify(user
+    ? { items: { ...accountCart.items, ...readLocal(key + '.help:' + user.id) }, error: accountCart.error }
+    : { items: readLocal(key), error: '' })
+}
+
+function useCartState() {
+  const signedIn = Boolean(getSession())
+  const state = useSyncExternalStore(subscribe, cartSnapshot)
+  useEffect(() => {
+    if (signedIn) loadAccountCart()
+  }, [signedIn])
+  return JSON.parse(state)
+}
+
+export function useCartSummary() {
+  const { items, error } = useCartState()
+  return { count: Object.values(items).reduce((sum, quantity) => sum + quantity, 0), error }
 }
 
 export function useCart() {
-  return JSON.parse(useSyncExternalStore(subscribe, () => JSON.stringify(quantities())))
+  return useCartState().items
 }

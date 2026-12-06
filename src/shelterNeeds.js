@@ -1,4 +1,4 @@
-import { changeQuantity } from './cart'
+import { changeHelpQuantity } from './cart'
 import dogFood from './assets/product-6.jpg'
 import catFood from './assets/product-4.jpg'
 import shelterPhoto from './assets/shelter-photo.svg'
@@ -30,5 +30,5 @@ export const available = 8
 
 export function updateHelp(need, quantity, change) {
   const next = Math.max(0, Math.min(available, quantity + change))
-  changeQuantity(need.id, next - quantity)
+  changeHelpQuantity(need.id, next - quantity)
 }

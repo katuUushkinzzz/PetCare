@@ -3,10 +3,16 @@ import { readFile } from 'node:fs/promises'
 import { createPool } from './db.js'
 import { createAuthHandler } from './auth.js'
 import { createAccountHandler } from './account.js'
+import { createFavoritesHandler } from './favorites.js'
+import { createCartHandler } from './cart.js'
+import { createOrdersHandler } from './orders.js'
 
 const pool = createPool()
 const handleAuth = createAuthHandler(pool)
 const handleAccount = createAccountHandler(pool)
+const handleFavorites = createFavoritesHandler(pool)
+const handleCart = createCartHandler(pool)
+const handleOrders = createOrdersHandler(pool)
 const port = Number(process.env.PETCARE_API_PORT ?? 3001)
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 
@@ -51,6 +57,13 @@ const server = createServer(async (request, response) => {
   if (pathname === '/api/account' || pathname.startsWith('/api/account/')) {
     return handleAccount(pathname, request, response, send)
   }
+  if (pathname === '/api/favorites' || pathname.startsWith('/api/favorites/')) {
+    return handleFavorites(pathname, request, response, send)
+  }
+  if (pathname === '/api/cart' || pathname.startsWith('/api/cart/')) {
+    return handleCart(pathname, request, response, send)
+  }
+  if (pathname === '/api/orders') return handleOrders(request, response, send)
   const imageMatch = /^\/api\/product-images\/((?:(?:catalog-extra|catalog-variants)\/\d+|(?:catalog|product)-[a-z0-9-]+)\.(jpg|png|webp))$/.exec(pathname)
   if (imageMatch && request.method === 'GET') {
     try {

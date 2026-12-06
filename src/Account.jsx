@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
+import AccountOrders from './AccountOrders'
 import { getSession, signOut } from './auth'
 import userIcon from './assets/profile-user.svg'
 import orderIcon from './assets/profile-orders.svg'
@@ -182,9 +183,9 @@ export default function Account() {
           {error ? <p className="account-status" role="alert">{error}</p> : <p className="account-status" role="status">{notice}</p>}
         </div> : <section className="account-content">
           {loadError ? <p role="alert">{loadError}</p> : <p role="status">Загружаем личные данные…</p>}
-        </section> : <section className="account-content">
-          <h2>{tabs[tab][0]}</h2>
-          <p className="account-hint">{tab === 1 ? 'У вас пока нет заказов' : 'У вас пока нет пожертвований'}</p>
+        </section> : tab === 1 ? <AccountOrders /> : <section className="account-content">
+          <h2>Помощь приютам</h2>
+          <p className="account-hint">У вас пока нет пожертвований</p>
         </section>}
       </div>
     </main><Footer />

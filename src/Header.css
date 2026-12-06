@@ -1,3 +1,10 @@
+.header-favorites-error {
+  margin: 8px 4%;
+  color: var(--price);
+  font-size: 13px;
+  text-align: right;
+}
+
 .header-bar {
   position: absolute;
   background: white;

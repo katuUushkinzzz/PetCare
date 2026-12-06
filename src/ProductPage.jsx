@@ -70,9 +70,8 @@ export default function ProductPage() {
                   <span aria-live="polite">{quantity}</span>
                   <button type="button" aria-label="Увеличить количество" onClick={() => setQuantity(quantity + 1)}>+</button>
                 </div>
-                <button type="button" className="product-page-buy" onClick={() => {
-                  changeQuantity(id, quantity)
-                  setAdded(count => count + quantity)
+                <button type="button" className="product-page-buy" onClick={async () => {
+                  if (await changeQuantity(id, quantity)) setAdded(count => count + quantity)
                 }}>В корзину</button>
                 <button type="button" className="product-page-favorite" aria-label="В избранное"
                   aria-pressed={isFavorite} onClick={() => toggleFavorite(id)}>

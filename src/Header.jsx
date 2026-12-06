@@ -8,7 +8,8 @@ import imgAccountIcon1 from './assets/imgAccountIcon1.svg'
 import activeProfile from './assets/profile-active.svg'
 import imgVector from './assets/imgVector.svg'
 import activeHeart from './assets/favorites-active.svg'
-import { useCartCount } from './cart'
+import { useCartSummary } from './cart'
+import useFavorites from './useFavorites'
 import imgCartIcon1 from './assets/imgCartIcon1.svg'
 import imgPhone from './assets/imgPhone.svg'
 import imgMail from './assets/imgMail.svg'
@@ -19,7 +20,8 @@ function CountBadge({ count = 0 }) {
 }
 
 export default function Header({ catalog = false, account = false, favoritesPage = false, shelterHelp = false, about = false, favorites = 0 }) {
-  const cart = useCartCount()
+  const { count: cart, error: cartError } = useCartSummary()
+  const { error: favoritesError } = useFavorites()
   const searchInput = useRef(null)
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get('q') || '')
   const [showAuth, setShowAuth] = useState(() => /^\/account\/?$/.test(location.pathname) && !getSession())
@@ -116,6 +118,7 @@ export default function Header({ catalog = false, account = false, favoritesPage
             </p>
           </div>
         </div>
+        {(cartError || favoritesError) && <p className="header-favorites-error" role="alert">{cartError || favoritesError}</p>}
         {showAuth && <AuthDialog onDismiss={dismissAuth} />}
     </header>
   )

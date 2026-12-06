@@ -290,3 +290,40 @@
   color: var(--green);
   margin-top: 10px;
 }
+.account-orders,
+.account-orders ul {
+  list-style: none;
+  padding: 0;
+}
+
+.account-orders {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0 0;
+}
+
+.account-orders > li {
+  padding: 18px 22px;
+  border: 1px solid var(--product-placeholder);
+  border-radius: 14px;
+}
+
+.account-order-heading,
+.account-orders ul li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px 16px;
+}
+
+.account-order-heading h3 {
+  margin: 0;
+}
+
+.account-order-heading span {
+  color: var(--price);
+}
+
+.account-orders ul {
+  margin: 12px 0;
+}
