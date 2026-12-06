@@ -35,13 +35,9 @@ export default function Footer() {
               О нас
             </p>
             <div className="footer-links" data-name="Text">
-              <p className="footer-link">
-                Наша миссия
-              </p>
+              <a className="footer-link" href="/about#mission">Наша миссия</a>
               <a className="footer-link" href="/shelter-help">Помощь приютам</a>
-              <p className="footer-link">
-                Контакты
-              </p>
+              <a className="footer-link" href="/about#contacts">Контакты</a>
             </div>
           </div>
           <div className="footer-column" data-name="Text">
