@@ -280,6 +280,11 @@
   text-decoration: underline;
 }
 
+.account-field-error {
+  color: var(--price);
+  font-size: 12px;
+}
+
 .account-status {
   font-size: 14px;
   color: var(--green);

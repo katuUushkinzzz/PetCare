@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
@@ -28,41 +28,86 @@ function formatPetAge(age) {
   return value
 }
 
-function readAccount(storageKey, user) {
-  const initial = {
-    profile: { firstName: user.firstName, lastName: '', email: user.email, phone: '', city: '' },
-    pets: [],
+async function accountRequest(path = '', { method = 'GET', data, signal } = {}) {
+  const response = await fetch('/api/account' + path, {
+    method,
+    signal,
+    ...(method !== 'GET' && {
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data ?? {}),
+    }),
+  })
+  const result = await response.json()
+  if (!response.ok) throw new Error(result.error ?? 'Не удалось сохранить данные')
+  if (method === 'GET' && (!result.profile || !Array.isArray(result.pets))) {
+    throw new Error('Не удалось загрузить данные кабинета')
   }
-  try { return JSON.parse(localStorage.getItem(storageKey)) || initial }
-  catch { return initial }
+  return result
 }
+
 export default function Account() {
   const { favorites } = useFavorites()
   const user = getSession()
-  const storageKey = 'petcare.account:' + user.email
-  const [account, setAccount] = useState(() => readAccount(storageKey, user))
-  const [profile, setProfile] = useState(account.profile)
+  const [account, setAccount] = useState(null)
+  const [profile, setProfile] = useState(null)
   const [tab, setTab] = useState(() => new URLSearchParams(location.search).get('tab') === 'orders' ? 1 : 0)
   const [pet, setPet] = useState(null)
   const [notice, setNotice] = useState('')
+  const [loadError, setLoadError] = useState('')
+  const [error, setError] = useState('')
+  const [emailError, setEmailError] = useState('')
+  const [busy, setBusy] = useState(false)
   const [exitError, setExitError] = useState('')
   const nameInput = useRef(null)
-  function save(next, message = '') {
-    localStorage.setItem(storageKey, JSON.stringify(next))
-    setAccount(next)
-    setNotice(message)
+  useEffect(() => {
+    const controller = new AbortController()
+    accountRequest('', { signal: controller.signal }).then(result => {
+      if (controller.signal.aborted) return
+      setAccount(result)
+      setProfile(result.profile)
+    }).catch(issue => {
+      if (!controller.signal.aborted) setLoadError(issue.message)
+    })
+    return () => controller.abort()
+  }, [])
+
+  async function save(change) {
+    if (busy) return
+    setBusy(true)
+    setNotice('')
+    setError('')
+    try { await change() }
+    catch (issue) { setError(issue.message) }
+    finally { setBusy(false) }
+  }
+
+  function saveProfile(event) {
+    event.preventDefault()
+    save(async () => {
+      const { profile: updated } = await accountRequest('', { method: 'PUT', data: profile })
+      setProfile(updated)
+      setAccount(current => ({ ...current, profile: updated }))
+    })
   }
   function savePet(event) {
     event.preventDefault()
-    const pets = pet.id ? account.pets.map(item => item.id === pet.id ? pet : item)
-      : [...account.pets, {...pet, id:crypto.randomUUID()}]
-    save({...account, pets}, '')
-    setPet(null)
+    save(async () => {
+      const path = pet.id ? '/pets/' + pet.id : '/pets'
+      const { pet: updated } = await accountRequest(path, { method: pet.id ? 'PUT' : 'POST', data: pet })
+      setAccount(current => ({
+        ...current,
+        pets: pet.id ? current.pets.map(item => item.id === pet.id ? updated : item) : [...current.pets, updated],
+      }))
+      setPet(null)
+    })
   }
   function removePet(id) {
-    const pets = account.pets.filter(item => item.id !== id)
-    save({...account, pets}, 'Питомец удалён')
-    if (pet?.id === id) setPet(null)
+    save(async () => {
+      await accountRequest('/pets/' + id, { method: 'DELETE' })
+      setAccount(current => ({ ...current, pets: current.pets.filter(item => item.id !== id) }))
+      setPet(current => current?.id === id ? null : current)
+      setNotice('Питомец удалён')
+    })
   }
   async function exit(event) {
     event.preventDefault()
@@ -81,29 +126,42 @@ export default function Account() {
       <h1>Личный кабинет</h1>
       <div className="account-columns">
         <aside>
-          <div className="account-identity"><img src={avatar} alt="" /><div><b>{account.displayName || user.firstName}</b><small>Покупатель</small></div></div>
+          <div className="account-identity"><img src={avatar} alt="" /><div><b>{account?.profile.firstName || user.firstName}</b><small>Покупатель</small></div></div>
           {tabs.map(([label, icon], i) => <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => {setTab(i); setNotice('')}}><img src={icon} alt="" />{label}</button>)}
           <hr/><a className="exit-account" href="/" onClick={exit}><img src={exitIcon} alt="" />Выйти</a>
           {exitError && <p role="alert">{exitError}</p>}
         </aside>
-        {tab === 0 ? <div className="account-content">
+        {tab === 0 ? account ? <div className="account-content" aria-busy={busy}>
           <section><h2>Личные данные</h2><p className="account-hint">Здесь можно обновить информацию о себе</p>
-            <form onSubmit={e => {e.preventDefault(); save({...account, profile, displayName:profile.firstName})}}>
+            <form onSubmit={saveProfile}>
               <div className="account-fields">{fields.map(([key,label,autoComplete,placeholder]) =>
                 <label key={key}>{label}<input ref={key === 'firstName' ? nameInput : undefined} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
-                  autoComplete={autoComplete} required={key === 'firstName'} placeholder={placeholder} value={profile[key]}
-                  onChange={e => {setProfile({...profile, [key]:e.target.value}); setNotice('')}} /></label>)}</div>
-              <div className="account-edit"><button type="button" onClick={() => nameInput.current.focus()}>Изменить</button></div>
-              <button className="account-save">Сохранить изменения</button>
+                  autoComplete={autoComplete} required={key === 'firstName' || key === 'email'} disabled={busy} placeholder={placeholder} value={profile[key]}
+                  aria-invalid={key === 'email' && emailError ? true : undefined}
+                  aria-describedby={key === 'email' && emailError ? 'account-email-error' : undefined}
+                  onInvalid={key === 'email' ? event => {
+                    event.preventDefault()
+                    setEmailError(event.currentTarget.validity.valueMissing ? 'Введите почту' : 'Проверьте адрес почты, например name@example.com')
+                    event.currentTarget.focus()
+                  } : undefined}
+                  onChange={e => {
+                    setProfile({...profile, [key]:e.target.value})
+                    if (key === 'email') setEmailError('')
+                    setNotice('')
+                  }} />
+                  {key === 'email' && emailError && <span id="account-email-error" className="account-field-error" role="alert">{emailError}</span>}
+                </label>)}</div>
+              <div className="account-edit"><button type="button" disabled={busy} onClick={() => nameInput.current.focus()}>Изменить</button></div>
+              <button className="account-save" disabled={busy}>Сохранить изменения</button>
             </form>
           </section>
           <section className="account-pets"><h2>Мои питомцы</h2>
             {account.pets.map(item => <div className="account-pet" key={item.id}>
               <img src={paw} alt="" /><div><b>{item.name}</b><small>{[item.species, formatPetAge(item.age)].filter(Boolean).join(' — ')}</small></div>
               <div className="pet-row-actions">
-                <button type="button" className="pet-edit" onClick={() => {setPet({...item});setNotice('')}}>Изменить</button>
+                <button type="button" className="pet-edit" disabled={busy} onClick={() => {setPet({...item});setNotice('');setError('')}}>Изменить</button>
                 <button type="button" className="pet-delete" aria-label={`Удалить питомца «${item.name}»`}
-                  title={`Удалить питомца «${item.name}»`} onClick={() => removePet(item.id)}>
+                  title={`Удалить питомца «${item.name}»`} disabled={busy} onClick={() => removePet(item.id)}>
                   <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
                     <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7" />
                   </svg>
@@ -112,16 +170,19 @@ export default function Account() {
             </div>)}
             {pet ? <form className="pet-editor" onSubmit={savePet}>
               {Object.entries({name:'Кличка', species:'Вид питомца', age:'Возраст'}).map(([key,label]) =>
-                <label key={key}>{label}<input autoFocus={key === 'name'} required={key !== 'age'} value={pet[key]} onChange={e => setPet({...pet,[key]:e.target.value})} /></label>)}
+                <label key={key}>{label}<input autoFocus={key === 'name'} required={key !== 'age'} disabled={busy}
+                  inputMode={key === 'age' ? 'decimal' : undefined} value={pet[key]} onChange={e => setPet({...pet,[key]:e.target.value})} /></label>)}
               <div className="pet-editor-actions">
-                <button className="account-save">Сохранить питомца</button>
-                <button type="button" onClick={() => setPet(null)}>Отмена</button>
-                {pet.id && <button type="button" className="pet-remove" onClick={() => removePet(pet.id)}>Удалить питомца</button>}
+                <button className="account-save" disabled={busy}>Сохранить питомца</button>
+                <button type="button" disabled={busy} onClick={() => {setPet(null);setError('')}}>Отмена</button>
+                {pet.id && <button type="button" className="pet-remove" disabled={busy} onClick={() => removePet(pet.id)}>Удалить питомца</button>}
               </div>
-            </form> : <button className="pet-add" onClick={() => {setPet({name:'',species:'',age:''});setNotice('')}}>Добавить питомца +</button>}
+            </form> : <button className="pet-add" disabled={busy} onClick={() => {setPet({name:'',species:'',age:''});setNotice('');setError('')}}>Добавить питомца +</button>}
           </section>
-          <p className="account-status" role="status">{notice}</p>
+          {error ? <p className="account-status" role="alert">{error}</p> : <p className="account-status" role="status">{notice}</p>}
         </div> : <section className="account-content">
+          {loadError ? <p role="alert">{loadError}</p> : <p role="status">Загружаем личные данные…</p>}
+        </section> : <section className="account-content">
           <h2>{tabs[tab][0]}</h2>
           <p className="account-hint">{tab === 1 ? 'У вас пока нет заказов' : 'У вас пока нет пожертвований'}</p>
         </section>}

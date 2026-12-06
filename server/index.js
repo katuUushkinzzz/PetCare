@@ -2,9 +2,11 @@ import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { createPool } from './db.js'
 import { createAuthHandler } from './auth.js'
+import { createAccountHandler } from './account.js'
 
 const pool = createPool()
 const handleAuth = createAuthHandler(pool)
+const handleAccount = createAccountHandler(pool)
 const port = Number(process.env.PETCARE_API_PORT ?? 3001)
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 
@@ -46,6 +48,9 @@ const server = createServer(async (request, response) => {
 
   const pathname = new URL(request.url, 'http://localhost').pathname
   if (pathname.startsWith('/api/auth/')) return handleAuth(pathname, request, response, send)
+  if (pathname === '/api/account' || pathname.startsWith('/api/account/')) {
+    return handleAccount(pathname, request, response, send)
+  }
   const imageMatch = /^\/api\/product-images\/((?:(?:catalog-extra|catalog-variants)\/\d+|(?:catalog|product)-[a-z0-9-]+)\.(jpg|png|webp))$/.exec(pathname)
   if (imageMatch && request.method === 'GET') {
     try {

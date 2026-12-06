@@ -23,7 +23,7 @@ function getToken(request) {
   return cookies.map(cookie => cookie.trim()).find(cookie => cookie.startsWith(cookieName + '='))?.slice(cookieName.length + 1)
 }
 
-async function readJson(request) {
+export async function readJson(request) {
   let length = 0
   const chunks = []
   for await (const chunk of request.iterator({ destroyOnReturn: false })) {
@@ -36,6 +36,23 @@ async function readJson(request) {
   }
   try { return JSON.parse(Buffer.concat(chunks).toString('utf8')) }
   catch { return null }
+}
+
+function getSessionHash(request) {
+  const token = getToken(request)
+  return /^[\w-]{43}$/.test(token ?? '') ? tokenHash(token) : null
+}
+
+export async function findSessionUser(pool, request) {
+  const hash = getSessionHash(request)
+  if (!hash) return null
+
+  const { rows: [user] } = await pool.query(
+    `SELECT u.id, u.first_name AS "firstName", u.email
+     FROM public.auth_sessions AS s JOIN public.users AS u ON u.id = s.user_id
+     WHERE s.token_hash = $1 AND s.expires_at > now() AND u.is_active`, [hash],
+  )
+  return user ?? null
 }
 
 async function passwordHash(password) {
@@ -78,19 +95,13 @@ export function createAuthHandler(pool) {
       return send(415, { error: 'Ожидается запрос в формате JSON' })
     }
 
-    const token = getToken(request)
-    const hash = /^[\w-]{43}$/.test(token ?? '') ? tokenHash(token) : null
     try {
       if (path === '/api/auth/session') {
-        const { rows: [user] } = hash ? await pool.query(
-          `SELECT u.id, u.first_name AS "firstName", u.email
-           FROM public.auth_sessions AS s JOIN public.users AS u ON u.id = s.user_id
-           WHERE s.token_hash = $1 AND s.expires_at > now() AND u.is_active`, [hash],
-        ) : { rows: [] }
-        return send(200, { user: user ?? null })
+        return send(200, { user: await findSessionUser(pool, request) })
       }
 
       if (path === '/api/auth/logout') {
+        const hash = getSessionHash(request)
         if (hash) await pool.query('DELETE FROM public.auth_sessions WHERE token_hash = $1', [hash])
         response.setHeader('Set-Cookie', `${cookieName}=; ${cookieFlags}; Max-Age=0`)
         return send(200, { user: null })

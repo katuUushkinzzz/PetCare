@@ -180,6 +180,11 @@
 .auth-dialog .auth-form .auth-submit:hover { background: var(--price); }
 .auth-switch { margin-top: 52px; text-align: center; font-size: 12px; }
 .auth-error { color: #983d35; font-size: 13px; }
+.auth-field-error {
+  color: var(--price);
+  font-size: 12px;
+}
+
 .auth-recovery { margin-top: 16px; }
 
 @media (max-width: 480px) {

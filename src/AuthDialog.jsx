@@ -32,6 +32,7 @@ export default function AuthDialog({ onDismiss }) {
   const dialog = useRef(null)
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
+  const [emailError, setEmailError] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const creating = mode === 'register'
@@ -45,6 +46,7 @@ export default function AuthDialog({ onDismiss }) {
 
   function changeMode(next) {
     setError('')
+    setEmailError('')
     setMode(next)
   }
 
@@ -90,7 +92,15 @@ export default function AuthDialog({ onDismiss }) {
             {creating && <label>Имя<input name="firstName" placeholder="Введите имя" autoComplete="given-name" maxLength={100} required autoFocus /></label>}
             <label>{creating && 'Электронная почта'}
               <input type="email" name="email" aria-label="Электронная почта" placeholder={creating ? 'Введите почту' : 'Почта'}
-                autoComplete="email" required autoFocus={!creating} value={email} onChange={event => setEmail(event.target.value)} />
+                autoComplete="email" required autoFocus={!creating} value={email}
+                aria-invalid={emailError ? true : undefined} aria-describedby={emailError ? 'auth-email-error' : undefined}
+                onInvalid={event => {
+                  event.preventDefault()
+                  setEmailError(event.currentTarget.validity.valueMissing ? 'Введите почту' : 'Проверьте адрес почты, например name@example.com')
+                  event.currentTarget.focus()
+                }}
+                onChange={event => { setEmail(event.target.value); setEmailError('') }} />
+              {emailError && <span id="auth-email-error" className="auth-field-error" role="alert">{emailError}</span>}
             </label>
             <PasswordField label="Пароль" showLabel={creating} name="password"
               placeholder={creating ? 'Придумайте пароль' : 'Пароль'}
