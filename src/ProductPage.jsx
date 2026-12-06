@@ -31,9 +31,10 @@ export default function ProductPage() {
         {product ? (
           <>
           <article className="product-page-layout">
-            <div className="product-gallery" aria-label="Фотографии товара пока отсутствуют">
-              <div className="product-page-photo" />
-              <div className="product-thumbnails" aria-hidden="true"><span /><span /><span /></div>
+            <div className="product-gallery">
+              <div className="product-page-photo">
+                {product.image && <img src={product.image} alt={product.name} width="436" height="436" />}
+              </div>
             </div>
             <div className="product-overview">
               <p className="product-page-meta">Артикул: {id}</p>
