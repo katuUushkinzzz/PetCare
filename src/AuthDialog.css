@@ -65,15 +65,27 @@
 }
 
 .auth-close { right: 16px; }
-.auth-back { left: 16px; }
+
+.auth-dialog .auth-back {
+  left: 16px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.auth-back img {
+  transform: rotate(180deg);
+}
 
 .auth-form,
-.auth-form > label {
+.auth-form > label,
+.auth-password-field {
   display: grid;
 }
 
 .auth-form { gap: 8px; }
-.auth-form > label { gap: 6px; font-size: 15px; }
+.auth-form > label,
+.auth-password-field { gap: 6px; font-size: 15px; }
 .auth-dialog--login .auth-form { gap: 18px; }
 
 .auth-dialog .auth-form input:not([type="checkbox"]) {
@@ -85,6 +97,38 @@
   background: transparent;
   color: var(--text);
   font: inherit;
+}
+
+.auth-password-control {
+  position: relative;
+}
+
+.auth-dialog .auth-form .auth-password-control input:not([type="checkbox"]) {
+  padding-inline-end: 48px;
+}
+
+.auth-password-control input::-ms-reveal {
+  display: none;
+}
+
+.auth-dialog .auth-password-toggle {
+  position: absolute;
+  inset-inline-end: 5px;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  transform: translateY(-50%);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--price);
+}
+
+.auth-dialog .auth-back:hover,
+.auth-dialog .auth-password-toggle:hover {
+  background: rgb(76 149 108 / 12%);
 }
 
 .auth-dialog input:focus-visible,

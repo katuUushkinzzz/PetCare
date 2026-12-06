@@ -1,6 +1,32 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { register, signIn } from './auth'
+import chevron from './assets/favorites-arrow.svg'
 import './AuthDialog.css'
+
+function PasswordField({ label, visibilityLabel = 'пароль', showLabel = true, ...inputProps }) {
+  const id = useId()
+  const [visible, setVisible] = useState(false)
+
+  return (
+    <div className="auth-password-field">
+      {showLabel && <label htmlFor={id}>{label}</label>}
+      <div className="auth-password-control">
+        <input {...inputProps} id={id} type={visible ? 'text' : 'password'}
+          aria-label={showLabel ? undefined : label} maxLength={128} required />
+        <button type="button" className="auth-password-toggle" aria-controls={id}
+          aria-label={(visible ? 'Скрыть ' : 'Показать ') + visibilityLabel}
+          onClick={() => setVisible(value => !value)}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z" />
+            <circle cx="12" cy="12" r="2.5" />
+            {visible && <path d="M4 4l16 16" />}
+          </svg>
+        </button>
+      </div>
+    </div>
+  )
+}
 
 export default function AuthDialog({ onDismiss }) {
   const dialog = useRef(null)
@@ -50,7 +76,11 @@ export default function AuthDialog({ onDismiss }) {
       onCancel={event => { event.preventDefault(); if (!busy) onDismiss() }}
       onClick={event => { if (!busy && event.target === event.currentTarget) onDismiss() }}>
       <div className="auth-panel">
-        {mode !== 'login' && <button className="auth-back" type="button" aria-label="Назад ко входу" disabled={busy} onClick={() => changeMode('login')}>←</button>}
+        {mode !== 'login' && (
+          <button className="auth-back" type="button" aria-label="Назад ко входу" disabled={busy} onClick={() => changeMode('login')}>
+            <img src={chevron} width="9" height="12" alt="" />
+          </button>
+        )}
         <button className="auth-close" type="button" aria-label="Закрыть" disabled={busy} onClick={onDismiss}>×</button>
         <h2 id="auth-title">{creating ? 'Создать аккаунт' : recovering ? 'Восстановление пароля' : 'ВХОД'}</h2>
         {recovering ? (
@@ -62,12 +92,12 @@ export default function AuthDialog({ onDismiss }) {
               <input type="email" name="email" aria-label="Электронная почта" placeholder={creating ? 'Введите почту' : 'Почта'}
                 autoComplete="email" required autoFocus={!creating} value={email} onChange={event => setEmail(event.target.value)} />
             </label>
-            <label>{creating && 'Пароль'}
-              <input type="password" name="password" aria-label="Пароль" placeholder={creating ? 'Придумайте пароль' : 'Пароль'}
-                autoComplete={creating ? 'new-password' : 'current-password'} minLength={creating ? 8 : undefined} maxLength={128} required />
-            </label>
+            <PasswordField label="Пароль" showLabel={creating} name="password"
+              placeholder={creating ? 'Придумайте пароль' : 'Пароль'}
+              autoComplete={creating ? 'new-password' : 'current-password'} minLength={creating ? 8 : undefined} />
             {creating ? (
-              <label>Повторите пароль<input type="password" name="confirmation" placeholder="Введите пароль еще раз" autoComplete="new-password" required /></label>
+              <PasswordField label="Повторите пароль" visibilityLabel="повтор пароля" name="confirmation" placeholder="Введите пароль еще раз"
+                autoComplete="new-password" />
             ) : (
               <div className="auth-options">
                 <label><input type="checkbox" name="remember" /> Запомнить меня</label>
