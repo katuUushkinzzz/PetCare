@@ -3,17 +3,28 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import Catalog from './Catalog.jsx'
+import Account from './Account.jsx'
+import { getSession, loadSession } from './auth'
+import Favorites from './Favorites.jsx'
+import Cart from './Cart.jsx'
 import ProductPage from './ProductPage.jsx'
 
 const routes = {
   '/catalog': [Catalog, 'Каталог'],
+  '/favorites': [Favorites, 'Избранное'],
+  '/cart': [Cart, 'Корзина'],
   '/product': [ProductPage, 'Карточка товара'],
 }
-const [Page, title] = routes[location.pathname.replace(/\/$/, '')] || [App, '']
-if (title) document.title = title + ' — PetCare'
+loadSession().then(() => {
+  const path = location.pathname.replace(/\/$/, '')
+  const [Page, title] = path === '/account' && getSession()
+    ? [Account, 'Личный кабинет']
+    : routes[path] || [App, '']
+  if (title) document.title = title + ' — PetCare'
 
-createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <Page />
-  </StrictMode>,
-)
+  createRoot(document.getElementById('root')).render(
+    <StrictMode>
+      <Page />
+    </StrictMode>,
+  )
+})

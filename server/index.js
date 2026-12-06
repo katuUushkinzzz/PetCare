@@ -1,8 +1,10 @@
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { createPool } from './db.js'
+import { createAuthHandler } from './auth.js'
 
 const pool = createPool()
+const handleAuth = createAuthHandler(pool)
 const port = Number(process.env.PETCARE_API_PORT ?? 3001)
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
 
@@ -15,7 +17,25 @@ const productFields = `
     ORDER BY image.sort_order
     LIMIT 1
   ) AS "imageUrl",
-  p.description, p.attributes AS characteristics
+  p.description, p.attributes AS characteristics,
+  category.name AS category, brand.name AS brand, p.country,
+  p.created_at AS "createdAt", p.is_markdown AS "isMarkdown",
+  p.old_price IS NOT NULL AS "hasDiscount",
+  stock.quantity > stock.reserved_quantity AS "inStock",
+  ARRAY(
+    SELECT pet.name
+    FROM public.product_pet_types AS link
+    JOIN public.pet_types AS pet ON pet.id = link.pet_type_id
+    WHERE link.product_id = p.id
+    ORDER BY pet.name
+  ) AS "petTypes"
+`
+
+const productTables = `
+  FROM public.products AS p
+  JOIN public.categories AS category ON category.id = p.category_id
+  LEFT JOIN public.brands AS brand ON brand.id = p.brand_id
+  LEFT JOIN public.inventory AS stock ON stock.product_id = p.id
 `
 
 const server = createServer(async (request, response) => {
@@ -25,6 +45,7 @@ const server = createServer(async (request, response) => {
   }
 
   const pathname = new URL(request.url, 'http://localhost').pathname
+  if (pathname.startsWith('/api/auth/')) return handleAuth(pathname, request, response, send)
   const imageMatch = /^\/api\/product-images\/((?:(?:catalog-extra|catalog-variants)\/\d+|(?:catalog|product)-[a-z0-9-]+)\.(jpg|png|webp))$/.exec(pathname)
   if (imageMatch && request.method === 'GET') {
     try {
@@ -59,7 +80,7 @@ const server = createServer(async (request, response) => {
   try {
     if (id) {
       const { rows } = await pool.query(
-        `SELECT ${productFields} FROM public.products AS p WHERE p.is_active AND p.sku = $1`,
+        `SELECT ${productFields} ${productTables} WHERE p.is_active AND p.sku = $1`,
         [id],
       )
       return rows.length
@@ -68,7 +89,7 @@ const server = createServer(async (request, response) => {
     }
 
     const { rows } = await pool.query(
-      `SELECT ${productFields} FROM public.products AS p WHERE p.is_active ORDER BY p.id`,
+      `SELECT ${productFields} ${productTables} WHERE p.is_active ORDER BY p.id`,
     )
     return send(200, rows)
   } catch (error) {
