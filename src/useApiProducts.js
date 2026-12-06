@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 import { parseProductId, productById } from './productById'
 
-export default function useApiProducts() {
+export default function useApiProducts(scope) {
   const [products, setProducts] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
     async function load() {
       try {
-        const response = await fetch('/api/products', { signal: controller.signal })
+        const url = scope === 'catalog' ? '/api/products?scope=catalog' : '/api/products'
+        const response = await fetch(url, { signal: controller.signal })
         if (!response.ok) return
 
         const items = await response.json()
@@ -27,6 +28,7 @@ export default function useApiProducts() {
 
           return [id, {
             id,
+            article: item.article,
             name: item.name,
             image: item.imageUrl,
             amount,
@@ -48,7 +50,7 @@ export default function useApiProducts() {
 
     load()
     return () => controller.abort()
-  }, [])
+  }, [scope])
 
   return products
 }

@@ -8,6 +8,7 @@ import useApiProducts from './useApiProducts'
 import { useCart, changeQuantity, removeFromCart, refreshCart } from './cart'
 import { getSession } from './auth'
 import { productById, parseProductId } from './productById'
+import { productArticle } from './productArticle'
 import heartOutline from './assets/imgHeart.svg'
 import './Cart.css'
 
@@ -86,10 +87,12 @@ export default function Cart() {
         {!lines.length && <p className="cart-empty">В корзине пока нет товаров. <a href="/catalog">В каталог ›</a></p>}
         <ul className="cart-items">{lines.map(({id, product, price, quantity}) =>
           <li key={id} className="cart-item">
-            <div className="cart-image" aria-hidden="true" />
+            <div className="cart-image">
+              {product.image && <img src={product.image} alt={product.name} width="180" height="180" loading="lazy" />}
+            </div>
             <strong className="cart-product-name"><a href={'/product?id=' + encodeURIComponent(id)}>{product.name}</a></strong>
             <div className="cart-product">
-              <small>Артикул: {id}</small>
+              <small className="cart-article">Артикул: {product.article ?? productArticle(id)}</small>
               <span>{price != null ? formatPrice(price) + ' / шт.' : 'Цена не указана'}</span>
             </div>
             <div className="cart-line-summary">
@@ -120,10 +123,12 @@ export default function Cart() {
           {(selectedNeeds.length ? selectedNeeds : needs.slice(0, 1)).map(need => <div className="cart-shelter" key={need.id}>
             <h3>{shelters.find(shelter => shelter.id === need.shelter)?.name}</h3>
             <div className="cart-need">
-              <div className="cart-image" aria-hidden="true" />
+              <div className="cart-image">
+                {need.image && <img src={need.image} alt={need.name} width="180" height="180" loading="lazy" />}
+              </div>
               <strong className="cart-product-name">{need.name}</strong>
               <div className="cart-product">
-                <small>Артикул: {need.id}</small>
+                <small className="cart-article">Артикул: {need.article ?? productArticle('help-' + need.id)}</small>
                 <span>{formatPrice(need.price)} / шт.</span>
                 <small>Доступно для помощи {Math.max(0, (need.available ?? available) - (cart[need.id] || 0))} уп.</small>
               </div>
@@ -179,7 +184,7 @@ export default function Cart() {
           </div>
           {missingPrice && <p>В сумму входят товары с указанной ценой</p>}
           </div>
-          {(help > 0 || !user) && <div className="cart-checkout-note">
+          {(help > 0 || !user) && <div className="cart-checkout-notes">
             {help > 0 && <p>Товары для приютов будут зарезервированы. Онлайн-оплата не списывается.</p>}
             {!user && <p><a href="/account">Войдите в аккаунт</a>, чтобы оформить заказ.</p>}
           </div>}

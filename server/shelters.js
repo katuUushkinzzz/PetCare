@@ -1,3 +1,5 @@
+import { productArticle } from '../src/productArticle.js'
+
 export const needCartKey = `
   CASE WHEN p.sku LIKE 'help-%' THEN substring(p.sku FROM 6)
        ELSE 'need-' || n.id::text END
@@ -10,6 +12,7 @@ export async function listShelters(pool, send) {
     )
     const { rows: needs } = await pool.query(
       `SELECT n.id AS "needId", ${needCartKey} AS id, n.shelter_id AS shelter,
+              p.sku, p.id AS "productId",
               p.name, p.price::double precision AS price,
               n.target_quantity AS goal, n.received_quantity AS received,
               n.reserved_quantity AS reserved,
@@ -21,7 +24,10 @@ export async function listShelters(pool, send) {
        LEFT JOIN public.inventory AS i ON i.product_id = p.id
        WHERE p.is_active ORDER BY n.id`,
     )
-    return send(200, { shelters, needs })
+    return send(200, {
+      shelters,
+      needs: needs.map(({ sku, productId, ...need }) => ({ ...need, article: productArticle(sku, productId) })),
+    })
   } catch (error) {
     console.error('Shelters error:', error.code ?? error.name)
     return send(500, { error: 'Не удалось загрузить список приютов' })

@@ -7,7 +7,9 @@ import useFavorites from './useFavorites'
 import useApiProducts from './useApiProducts'
 import './Catalog.css'
 
-import { groups, catalogProducts } from './catalogProducts'
+import { groups, selectCatalogProducts, visibleCatalogProducts } from './catalogProducts'
+import { productArticle } from './productArticle'
+import { productById } from './productById'
 import { addToCart } from './cart'
 const pageSize = 12
 const minPrice = 0
@@ -30,13 +32,21 @@ export default function Catalog() {
   const [sort, setSort] = useState('Популярные')
   const [page, setPage] = useState(1)
   const { favorites, toggleFavorite } = useFavorites()
-  const apiProducts = useApiProducts()
-
   const [pet, setPet] = useState(new URLSearchParams(location.search).get('pet'))
   const query = (new URLSearchParams(location.search).get('q') || '').trim().toLowerCase()
-  const products = apiProducts
-    ? [...apiProducts.values()].filter(item => !String(item.id).startsWith('hit-'))
-    : catalogProducts
+  const articleInput = query.replace(/^артикул\s*:?\s*/u, '').replace(/\s/g, '')
+  const articleQuery = /^\d{9}$/.test(articleInput) ? Number(articleInput) : null
+  const apiProducts = useApiProducts(articleQuery ? undefined : 'catalog')
+  let products = visibleCatalogProducts
+  if (articleQuery) {
+    products = apiProducts ? [...apiProducts.values()] : [...productById].flatMap(([id, item]) =>
+      productArticle(id) === articleQuery
+        ? [{ ...item, id, amount: item.amount ?? Number(item.price ?? 0), tags: item.tags ?? [] }]
+        : [],
+    )
+  } else if (apiProducts) {
+    products = selectCatalogProducts([...apiProducts.values()])
+  }
   const filterGroups = Object.entries(groups).map(([group, options], index) => {
     const field = ['category', 'brand', 'country'][index]
     const values = field ? products.map(item => item[field]).filter(Boolean) : []
@@ -44,7 +54,10 @@ export default function Catalog() {
   })
   const searchResults = products.filter(item => {
     const petTypes = item.petTypes ?? [item.pet]
-    return [item.name, ...petTypes, ...item.tags].join(' ').toLowerCase().includes(query) &&
+    const matchesQuery = articleQuery
+      ? (item.article ?? productArticle(item.id)) === articleQuery
+      : [item.name, ...petTypes, ...item.tags].join(' ').toLowerCase().includes(query)
+    return matchesQuery &&
       (!pet || petTypes.includes(pet)) && item.amount >= bounds[0] && item.amount <= bounds[1]
   })
   const activeGroups = filterGroups.map(([group, options]) =>

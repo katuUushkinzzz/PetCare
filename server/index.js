@@ -8,6 +8,7 @@ import { createCartHandler } from './cart.js'
 import { createOrdersHandler } from './orders.js'
 import { createAdminOrdersHandler } from './admin-orders.js'
 import { listShelters } from './shelters.js'
+import { productArticle } from '../src/productArticle.js'
 
 const pool = createPool()
 const handleAuth = createAuthHandler(pool)
@@ -18,6 +19,10 @@ const handleOrders = createOrdersHandler(pool)
 const handleAdminOrders = createAdminOrdersHandler(pool)
 const port = Number(process.env.PETCARE_API_PORT ?? 3001)
 const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml' }
+
+function withArticle(product) {
+  return { ...product, article: productArticle(product.sku, product.id) }
+}
 
 const productFields = `
   p.id, p.sku, p.name, (p.price * 100)::double precision AS "priceKopecks",
@@ -110,18 +115,29 @@ const server = createServer(async (request, response) => {
   try {
     if (id) {
       const { rows } = await pool.query(
-        `SELECT ${productFields} ${productTables} WHERE p.is_active AND p.sku = $1`,
+        `SELECT ${productFields},
+                ARRAY(SELECT image_url FROM public.product_images WHERE product_id = p.id ORDER BY sort_order) AS "imageUrls"
+         ${productTables} WHERE p.is_active AND p.sku = $1`,
         [id],
       )
       return rows.length
-        ? send(200, rows[0])
+        ? send(200, withArticle(rows[0]))
         : send(404, { error: 'Product not found' })
     }
 
-    const { rows } = await pool.query(
+    const catalogOnly = searchParams.get('scope') === 'catalog'
+    const { rows } = catalogOnly ? await pool.query(
+      `WITH ranked AS (
+         SELECT id, row_number() OVER (PARTITION BY category_id ORDER BY id) AS position
+         FROM public.products
+         WHERE is_active AND sku NOT LIKE 'help-%' AND sku NOT LIKE 'hit-%'
+       )
+       SELECT ${productFields} ${productTables} JOIN ranked ON ranked.id = p.id
+       WHERE ranked.position <= 5 ORDER BY p.id LIMIT 100`,
+    ) : await pool.query(
       `SELECT ${productFields} ${productTables} WHERE p.is_active AND p.sku NOT LIKE 'help-%' ORDER BY p.id`,
     )
-    return send(200, rows)
+    return send(200, rows.map(withArticle))
   } catch (error) {
     console.error('Catalog query failed:', error.message)
     return send(500, { error: 'Catalog unavailable' })

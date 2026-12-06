@@ -119,3 +119,16 @@ export const catalogProducts = [...items, ...variants].map((item, index) => ({
   rating: ratings[index] ?? 4.5,
   tags: [item.category, item.brand, 'Товары в наличии'].filter(Boolean),
 }))
+
+export function selectCatalogProducts(products) {
+  const categoryCounts = new Map()
+  return products.filter(product => {
+    if (String(product.id).startsWith('hit-')) return false
+
+    const count = (categoryCounts.get(product.category) ?? 0) + 1
+    categoryCounts.set(product.category, count)
+    return count <= 5
+  }).slice(0, 100)
+}
+
+export const visibleCatalogProducts = selectCatalogProducts(catalogProducts)

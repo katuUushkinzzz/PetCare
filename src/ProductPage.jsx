@@ -5,6 +5,8 @@ import useFavorites from './useFavorites'
 import { addToCart, changeQuantity } from './cart'
 import { parseProductId, productById } from './productById'
 import ProductCard from './ProductCard'
+import { productArticle } from './productArticle'
+import { visibleCatalogProducts } from './catalogProducts'
 import chevron from './assets/imgChevronRight.svg'
 import heart from './assets/imgHeart.svg'
 import filledHeart from './assets/imgHeartFilled.svg'
@@ -20,11 +22,20 @@ export default function ProductPage() {
   const [added, setAdded] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [first, setFirst] = useState(0)
+  const [activePhoto, setActivePhoto] = useState(0)
   const isFavorite = favorites.includes(id)
   const price = apiProduct ? apiProduct.priceKopecks / 100 : localProduct?.amount ?? localProduct?.price
   const photo = apiProduct?.imageUrl ?? localProduct?.image
+  const photos = apiProduct?.imageUrls?.length ? apiProduct.imageUrls : photo ? [photo] : []
+  const article = apiProduct?.article ?? productArticle(id, apiProduct?.id)
   const characteristics = Object.entries(product?.characteristics ?? {})
-  const related = Array.from(productById).filter(([key, item]) => key !== id && item.tags)
+    .filter(([name, value]) => name !== 'Артикул' && value != null && value !== '' && (!Array.isArray(value) || value.length > 0))
+  if (article != null) characteristics.unshift(['Артикул', article])
+  const description = product?.description?.trim()
+  const category = apiProduct?.category ?? localProduct?.category
+  const related = visibleCatalogProducts.filter(item => item.id !== id).sort((a, b) =>
+    Number(b.category === category) - Number(a.category === category),
+  )
 
   useEffect(() => {
     if (!id) return
@@ -57,13 +68,27 @@ export default function ProductPage() {
           <article className="product-page-layout">
             <div className="product-gallery">
               <div className="product-page-photo">
-                {photo && <img src={photo} alt={product.name} width="436" height="436" />}
+                {photos.length > 0 && <img src={photos[activePhoto] ?? photos[0]} alt={product.name} width="436" height="436" />}
+              </div>
+              <div className="product-thumbnails">
+                {Array.from({ length: Math.max(3, photos.length) }, (_, index) => photos[index] ? (
+                  <button type="button" className="product-thumbnail" key={index}
+                    aria-label={`Фото ${index + 1}`} aria-pressed={index === activePhoto} onClick={() => setActivePhoto(index)}>
+                    <img src={photos[index]} alt="" loading="lazy" />
+                  </button>
+                ) : <span className="product-thumbnail" key={index} aria-hidden="true" />)}
               </div>
             </div>
             <div className="product-overview">
-              <p className="product-page-meta">Артикул: {id}</p>
-              <h1>{product.name}</h1>
+              <div className="product-overview-heading">
+                <h1>{product.name}</h1>
+                {article != null && <p className="product-page-meta">Артикул: {article}</p>}
+              </div>
               <p className="product-page-price">{price == null ? 'Цена не указана' : Number(price).toLocaleString('ru-RU') + ' ₽'}</p>
+              <div className="product-overview-description">
+                <span>Описание:</span>
+                {description && <p>{description.match(/^.+?[.!?](?=\s|$)/u)?.[0] ?? description}</p>}
+              </div>
               <div className="product-page-actions">
                 <div className="product-quantity" role="group" aria-label="Количество товара">
                   <button type="button" aria-label="Уменьшить количество" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>−</button>
@@ -82,21 +107,23 @@ export default function ProductPage() {
             </div>
           </article>
           <section className="product-page-section"><h2>О товаре</h2>
-            <p>{product.description || 'Описание пока не добавлено'}</p>
+            <p>{description || 'Описание пока не добавлено'}</p>
           </section>
-          <section className="product-page-section"><h2>Характеристики</h2>
+          <section className="product-page-section product-specifications"><h2>Основные характеристики</h2>
             {characteristics.length ? (
               <dl className="product-characteristics">
                 {characteristics.map(([name, value]) => (
                   <div key={name}>
                     <dt>{name}</dt>
-                    <dd>{typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '')}</dd>
+                    <dd>{(Array.isArray(value) ? value : [value]).map((entry, index) => (
+                      <span key={index}>{typeof entry === 'object' && entry !== null ? JSON.stringify(entry) : String(entry ?? '')}</span>
+                    ))}</dd>
                   </div>
                 ))}
               </dl>
             ) : <p>Характеристики пока не добавлены</p>}
           </section>
-          <section className="product-related">
+          {related.length > 0 && <section className="product-related">
             <div className="product-related-heading">
               <h2>Похожие товары</h2>
               <div className="product-related-controls">
@@ -105,13 +132,13 @@ export default function ProductPage() {
               </div>
             </div>
             <div className="product-related-grid">
-              {[0, 1, 2].map(offset => {
-                const [key, item] = related[(first + offset) % related.length]
-                return <ProductCard key={key} product={item} productId={key} favorite={favorites.includes(key)}
-                  onFavorite={() => toggleFavorite(key)} onAdd={() => addToCart(key)} />
+              {Array.from({ length: Math.min(3, related.length) }, (_, offset) => {
+                const item = related[(first + offset) % related.length]
+                return <ProductCard key={item.id} product={item} favorite={favorites.includes(item.id)}
+                  onFavorite={() => toggleFavorite(item.id)} onAdd={() => addToCart(item.id)} />
               })}
             </div>
-          </section>
+          </section>}
           </>
         ) : loading ? <p role="status">Загружаем товар…</p>
           : <><h1>Товар не найден</h1><a className="product-page-return" href="/catalog">Вернуться в каталог</a></>}
