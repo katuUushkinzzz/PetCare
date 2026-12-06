@@ -54,25 +54,27 @@
   font-weight: 600;
 }
 
-.product-description-label {
-  font-size: 18px;
+.product-characteristics {
+  margin: 0;
 }
 
-.product-description-lines {
-  display: grid;
-  gap: 22px;
-  width: min(100%, 590px);
-  margin: 14px 0 40px;
+.product-characteristics > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-bottom: 8px;
 }
 
-.product-description-lines span, .product-section-line {
-  border-bottom: 1px dashed var(--muted);
+.product-characteristics dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .product-page-actions {
   display: flex;
   gap: 24px;
   align-items: center;
+  margin-top: 24px;
 }
 
 .product-quantity {

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
@@ -12,14 +12,38 @@ import './ProductPage.css'
 
 export default function ProductPage() {
   const id = parseProductId(new URLSearchParams(location.search).get('id'))
-  const product = productById.get(id)
+  const [apiProduct, setApiProduct] = useState(null)
+  const [loading, setLoading] = useState(Boolean(id))
+  const localProduct = productById.get(id)
+  const product = apiProduct ?? localProduct
   const { favorites, toggleFavorite } = useFavorites()
   const [added, setAdded] = useState(0)
   const [quantity, setQuantity] = useState(1)
   const [first, setFirst] = useState(0)
   const isFavorite = favorites.includes(id)
-  const price = product?.amount ?? product?.price
+  const price = apiProduct ? apiProduct.priceKopecks / 100 : localProduct?.amount ?? localProduct?.price
+  const photo = apiProduct?.imageUrl ?? localProduct?.image
+  const characteristics = Object.entries(product?.characteristics ?? {})
   const related = Array.from(productById).filter(([key, item]) => key !== id && item.tags)
+
+  useEffect(() => {
+    if (!id) return
+
+    const controller = new AbortController()
+    async function loadProduct() {
+      try {
+        const response = await fetch(`/api/products/${encodeURIComponent(id)}`, { signal: controller.signal })
+        if (response.ok) setApiProduct(await response.json())
+      } catch {
+        // Keep showing the existing catalog data if the local API is unavailable.
+      } finally {
+        if (!controller.signal.aborted) setLoading(false)
+      }
+    }
+
+    loadProduct()
+    return () => controller.abort()
+  }, [id])
 
   return (
     <div className="catalog-page">
@@ -33,15 +57,13 @@ export default function ProductPage() {
           <article className="product-page-layout">
             <div className="product-gallery">
               <div className="product-page-photo">
-                {product.image && <img src={product.image} alt={product.name} width="436" height="436" />}
+                {photo && <img src={photo} alt={product.name} width="436" height="436" />}
               </div>
             </div>
             <div className="product-overview">
               <p className="product-page-meta">Артикул: {id}</p>
               <h1>{product.name}</h1>
               <p className="product-page-price">{price == null ? 'Цена не указана' : Number(price).toLocaleString('ru-RU') + ' ₽'}</p>
-              <p className="product-description-label">Описание:</p>
-              <div className="product-description-lines" aria-hidden="true"><span /><span /></div>
               <div className="product-page-actions">
                 <div className="product-quantity" role="group" aria-label="Количество товара">
                   <button type="button" aria-label="Уменьшить количество" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>−</button>
@@ -61,10 +83,19 @@ export default function ProductPage() {
             </div>
           </article>
           <section className="product-page-section"><h2>О товаре</h2>
-            {product.description ? <p>{product.description}</p> : <div className="product-section-line" aria-hidden="true" />}
+            <p>{product.description || 'Описание пока не добавлено'}</p>
           </section>
           <section className="product-page-section"><h2>Характеристики</h2>
-            <div className="product-section-line" aria-hidden="true" />
+            {characteristics.length ? (
+              <dl className="product-characteristics">
+                {characteristics.map(([name, value]) => (
+                  <div key={name}>
+                    <dt>{name}</dt>
+                    <dd>{typeof value === 'object' && value !== null ? JSON.stringify(value) : String(value ?? '')}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : <p>Характеристики пока не добавлены</p>}
           </section>
           <section className="product-related">
             <div className="product-related-heading">
@@ -83,7 +114,8 @@ export default function ProductPage() {
             </div>
           </section>
           </>
-        ) : <><h1>Товар не найден</h1><a className="product-page-return" href="/catalog">Вернуться в каталог</a></>}
+        ) : loading ? <p role="status">Загружаем товар…</p>
+          : <><h1>Товар не найден</h1><a className="product-page-return" href="/catalog">Вернуться в каталог</a></>}
       </main>
       <Footer />
     </div>
