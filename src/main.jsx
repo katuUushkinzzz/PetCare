@@ -8,8 +8,10 @@ import { getSession, loadSession } from './auth'
 import Favorites from './Favorites.jsx'
 import Cart from './Cart.jsx'
 import ProductPage from './ProductPage.jsx'
+import ShelterHelp from './ShelterHelp.jsx'
 
 const routes = {
+  '/shelter-help': [ShelterHelp, 'Помощь приютам'],
   '/catalog': [Catalog, 'Каталог'],
   '/favorites': [Favorites, 'Избранное'],
   '/cart': [Cart, 'Корзина'],

@@ -10,6 +10,7 @@
     "api": "node --env-file-if-exists=.env server/index.js",
     "db:migrate": "node --env-file-if-exists=.env server/migrate.js",
     "db:import-products": "node --env-file-if-exists=.env server/import-products.js",
+    "db:import-shelters": "node --env-file-if-exists=.env server/import-shelters.js",
     "preview": "vite preview"
   },
   "dependencies": {

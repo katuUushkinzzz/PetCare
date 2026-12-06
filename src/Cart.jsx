@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
-import { shelters, needs, available, updateHelp } from './shelterNeeds'
+import { available, updateHelp } from './shelterNeeds'
+import useShelters from './useShelters'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
@@ -14,6 +15,7 @@ const formatPrice = amount => amount.toLocaleString('ru-RU') + ' ₽'
 
 export default function Cart() {
   const cart = useCart()
+  const { shelters, needs } = useShelters()
   const apiProducts = useApiProducts()
   const { favorites, toggleFavorite } = useFavorites()
   const selectedNeeds = needs.filter(need => cart[need.id] > 0)
@@ -112,7 +114,7 @@ export default function Cart() {
         <section className="cart-help" id="shelter-needs">
           <h2>Помощь приютам <img src={heartOutline} alt="" width="27" height="27" /></h2>
           <p>Добавьте товары, которые сейчас нужны животным из приютов.</p>
-          {(selectedNeeds.length ? selectedNeeds : [needs[0]]).map(need => <div className="cart-shelter" key={need.id}>
+          {(selectedNeeds.length ? selectedNeeds : needs.slice(0, 1)).map(need => <div className="cart-shelter" key={need.id}>
             <h3>{shelters.find(shelter => shelter.id === need.shelter)?.name}</h3>
             <div className="cart-need">
               <div className="cart-image" aria-hidden="true" />
@@ -120,13 +122,13 @@ export default function Cart() {
               <div className="cart-product">
                 <small>Артикул: {need.id}</small>
                 <span>{formatPrice(need.price)} / шт.</span>
-                <small>Доступно для помощи {available - (cart[need.id] || 0)} уп.</small>
+                <small>Доступно для помощи {Math.max(0, (need.available ?? available) - (cart[need.id] || 0))} уп.</small>
               </div>
               <div className="cart-line-summary">
                 <div className="cart-quantity" role="group" aria-label="Количество упаковок для приюта">
                   <button type="button" aria-label="Уменьшить количество" disabled={!cart[need.id]} onClick={() => updateHelp(need, cart[need.id], -1)}>−</button>
                   <span>{cart[need.id] || 0}</span>
-                  <button type="button" aria-label="Увеличить количество" disabled={cart[need.id] >= available} onClick={() => updateHelp(need, cart[need.id] || 0, 1)}>+</button>
+                  <button type="button" aria-label="Увеличить количество" disabled={(cart[need.id] || 0) >= (need.available ?? available)} onClick={() => updateHelp(need, cart[need.id] || 0, 1)}>+</button>
                 </div>
                 <strong className="cart-price">{formatPrice((cart[need.id] || 0) * need.price)}</strong>
               </div>

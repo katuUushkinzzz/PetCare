@@ -29,6 +29,8 @@ export const needs = [
 export const available = 8
 
 export function updateHelp(need, quantity, change) {
-  const next = Math.max(0, Math.min(available, quantity + change))
-  changeHelpQuantity(need.id, next - quantity)
+  const max = need.available ?? available
+  const next = Math.max(0, Math.min(Math.max(max, quantity), quantity + change))
+  if (change > 0 && quantity >= max) return
+  changeHelpQuantity(need, next - quantity)
 }

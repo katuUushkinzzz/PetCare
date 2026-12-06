@@ -54,14 +54,14 @@ export function changeQuantity(id, change) {
     changeLocal(key, id, change)
     return Promise.resolve(true)
   }
-  return updateQuantity(id, { change })
+  return updateQuantity('/items/' + encodeURIComponent(id), { change })
 }
 
-function updateQuantity(id, data) {
+function updateQuantity(path, data) {
   updates = updates.then(async () => {
     if (!await loadAccountCart()) return false
     try {
-      const { sku, quantity } = await request('/items/' + encodeURIComponent(id), data)
+      const { sku, quantity } = await request(path, data)
       const items = { ...accountCart.items }
       if (quantity > 0) items[sku] = quantity
       else delete items[sku]
@@ -76,13 +76,15 @@ function updateQuantity(id, data) {
 }
 
 export function removeFromCart(id) {
-  if (getSession()) return updateQuantity(id, { remove: true })
+  if (getSession()) return updateQuantity('/items/' + encodeURIComponent(id), { remove: true })
   return changeQuantity(id, -(readLocal(key)[id] || 0))
 }
 
-export function changeHelpQuantity(id, change) {
-  const user = getSession()
-  changeLocal(user ? key + '.help:' + user.id : key, id, change)
+export function changeHelpQuantity(need, change) {
+  if (!change) return
+  if (!getSession()) return changeLocal(key, need.id, change)
+  if (need.needId) return updateQuantity('/needs/' + need.needId, { change })
+  updateAccount({ error: 'Дождитесь загрузки потребностей приютов и попробуйте ещё раз' })
 }
 
 export function addToCart(id) {
@@ -109,7 +111,7 @@ function subscribe(refresh) {
 function cartSnapshot() {
   const user = getSession()
   return JSON.stringify(user
-    ? { items: { ...accountCart.items, ...readLocal(key + '.help:' + user.id) }, error: accountCart.error }
+    ? { items: accountCart.items, error: accountCart.error }
     : { items: readLocal(key), error: '' })
 }
 

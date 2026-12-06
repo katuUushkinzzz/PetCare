@@ -6,6 +6,7 @@ import { createAccountHandler } from './account.js'
 import { createFavoritesHandler } from './favorites.js'
 import { createCartHandler } from './cart.js'
 import { createOrdersHandler } from './orders.js'
+import { listShelters } from './shelters.js'
 
 const pool = createPool()
 const handleAuth = createAuthHandler(pool)
@@ -14,7 +15,7 @@ const handleFavorites = createFavoritesHandler(pool)
 const handleCart = createCartHandler(pool)
 const handleOrders = createOrdersHandler(pool)
 const port = Number(process.env.PETCARE_API_PORT ?? 3001)
-const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }
+const imageTypes = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp', svg: 'image/svg+xml' }
 
 const productFields = `
   p.id, p.sku, p.name, (p.price * 100)::double precision AS "priceKopecks",
@@ -64,7 +65,13 @@ const server = createServer(async (request, response) => {
     return handleCart(pathname, request, response, send)
   }
   if (pathname === '/api/orders') return handleOrders(request, response, send)
+  if (pathname === '/api/shelters') {
+    if (request.method === 'GET') return listShelters(pool, send)
+    response.setHeader('Allow', 'GET')
+    return send(405, { error: 'Method not allowed' })
+  }
   const imageMatch = /^\/api\/product-images\/((?:(?:catalog-extra|catalog-variants)\/\d+|(?:catalog|product)-[a-z0-9-]+)\.(jpg|png|webp))$/.exec(pathname)
+    ?? /^\/api\/shelter-images\/(shelter-(?:photo|red-pine|iskra|kozhukhovo)\.(jpg|svg))$/.exec(pathname)
   if (imageMatch && request.method === 'GET') {
     try {
       const image = await readFile(new URL(`../src/assets/${imageMatch[1]}`, import.meta.url))
@@ -107,7 +114,7 @@ const server = createServer(async (request, response) => {
     }
 
     const { rows } = await pool.query(
-      `SELECT ${productFields} ${productTables} WHERE p.is_active ORDER BY p.id`,
+      `SELECT ${productFields} ${productTables} WHERE p.is_active AND p.sku NOT LIKE 'help-%' ORDER BY p.id`,
     )
     return send(200, rows)
   } catch (error) {
