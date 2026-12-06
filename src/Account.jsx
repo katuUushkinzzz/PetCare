@@ -127,7 +127,13 @@ export default function Account() {
       <h1>Личный кабинет</h1>
       <div className="account-columns">
         <aside>
-          <div className="account-identity"><img src={avatar} alt="" /><div><b>{account?.profile.firstName || user.firstName}</b><small>Покупатель</small></div></div>
+          <div className="account-identity">
+            <img src={avatar} alt="" />
+            <div>
+              <b>{account?.profile.firstName || user.firstName}</b>
+              <small>{user.role === 'admin' ? 'Администратор' : 'Покупатель'}</small>
+            </div>
+          </div>
           {tabs.map(([label, icon], i) => <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => {setTab(i); setNotice('')}}><img src={icon} alt="" />{label}</button>)}
           {user.role === 'admin' && <a className="account-admin-link" href="/admin/orders">Управление заказами</a>}
           <hr/><a className="exit-account" href="/" onClick={exit}><img src={exitIcon} alt="" />Выйти</a>
