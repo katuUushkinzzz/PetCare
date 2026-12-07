@@ -31,8 +31,7 @@
 
 /* Панель фильтров */
 .filter-heading,
-.catalog-toolbar,
-.price-filter div {
+.catalog-toolbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -111,7 +110,13 @@
   content: "";
   position: absolute;
   inset: 10px 10px;
-  background: var(--accent);
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--product-placeholder) var(--price-range-start),
+    var(--accent) var(--price-range-start) var(--price-range-end),
+    var(--product-placeholder) var(--price-range-end)
+  );
 }
 
 .price-range input {
@@ -157,6 +162,42 @@
   border-radius: 8px;
   padding: 4px 12px;
   font-size: 14px;
+}
+
+.price-filter-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.price-values {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-values input {
+  min-width: 1ch;
+  max-width: 10ch;
+  padding: 0;
+  border-bottom: 1px solid transparent;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.price-values input:focus {
+  border-color: var(--green);
+  outline: none;
+}
+
+.price-filter-error {
+  margin-top: 6px;
+  color: var(--price);
+  font-size: 12px;
 }
 
 .brand-search {

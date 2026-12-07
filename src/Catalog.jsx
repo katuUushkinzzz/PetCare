@@ -14,6 +14,25 @@ import { addToCart } from './cart'
 const pageSize = 12
 const minPrice = 0
 const maxPrice = 100000
+const sliderSteps = 1000
+const sliderPriceUnit = 100
+const sliderScale = Math.log1p(maxPrice / sliderPriceUnit)
+
+function priceToSlider(price) {
+  return Math.round(Math.log1p(price / sliderPriceUnit) / sliderScale * sliderSteps)
+}
+
+function sliderToPrice(position) {
+  const price = Math.expm1(position / sliderSteps * sliderScale) * sliderPriceUnit
+  return Math.round(price * 100) / 100
+}
+
+function parsePrice(value, fallback) {
+  const text = value.trim()
+  if (!text) return fallback
+  return /^\d+(?:[.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : NaN
+}
+
 const sorting = {
   'Подешевле': (a, b) => a.amount - b.amount,
   'Подороже': (a, b) => b.amount - a.amount,
@@ -26,8 +45,9 @@ export default function Catalog() {
   const [selected, setSelected] = useState([])
   const [expanded, setExpanded] = useState({})
   const [brandQuery, setBrandQuery] = useState('')
-  const [minimum, setMinimum] = useState(minPrice)
-  const [maximum, setMaximum] = useState(maxPrice)
+  const [minimum, setMinimum] = useState(String(minPrice))
+  const [maximum, setMaximum] = useState(String(maxPrice))
+  const [priceError, setPriceError] = useState('')
   const [bounds, setBounds] = useState([minPrice, maxPrice])
   const [sort, setSort] = useState('Популярные')
   const [page, setPage] = useState(1)
@@ -77,9 +97,32 @@ export default function Catalog() {
   const firstPageNumber = Math.max(1, Math.min(currentPage - 2, pageCount - 4))
   const pageNumbers = Array.from({ length: Math.min(pageCount, 5) }, (_, index) => firstPageNumber + index)
   const visible = matches.slice((currentPage - 1) * pageSize, currentPage * pageSize)
+  const enteredMin = parsePrice(minimum, minPrice)
+  const enteredMax = parsePrice(maximum, maxPrice)
+  const sliderMax = Number.isFinite(enteredMax) ? Math.min(maxPrice, enteredMax) : maxPrice
+  const sliderMin = Number.isFinite(enteredMin) ? Math.min(sliderMax, enteredMin) : minPrice
+  const lowerPosition = priceToSlider(sliderMin)
+  const upperPosition = priceToSlider(sliderMax)
+
+  function applyPrice(event) {
+    event.preventDefault()
+    if (!Number.isFinite(enteredMin) || !Number.isFinite(enteredMax) ||
+        enteredMin > maxPrice || enteredMax > maxPrice) {
+      setPriceError('Введите цену от 0 до 100 000 ₽')
+      return
+    }
+    if (enteredMin > enteredMax) {
+      setPriceError('Цена «От» должна быть меньше или равна цене «До»')
+      return
+    }
+    setPriceError('')
+    setBounds([enteredMin, enteredMax])
+    setPage(1)
+  }
 
   function reset() {
-    setSelected([]); setPage(1); setBrandQuery(''); setMaximum(maxPrice); setMinimum(minPrice); setBounds([minPrice, maxPrice]); setPet(null)
+    setSelected([]); setPage(1); setBrandQuery(''); setMaximum(String(maxPrice)); setMinimum(String(minPrice)); setBounds([minPrice, maxPrice]); setPet(null)
+    setPriceError('')
     history.replaceState(null, '', '/catalog')
   }
   function changePage(next) {
@@ -103,13 +146,36 @@ export default function Catalog() {
             ? options.filter(option => option.toLowerCase().includes(brandQuery.toLowerCase()))
             : options.slice(0, expanded[group] ? options.length : [6, 5, 5, 4][index])
           return <div key={group}>
-          {index === 1 && <section className="price-filter"><strong>Цена, ₽</strong>
-            <div className="price-range">
-              <input aria-label="Минимальная цена" type="range" min={minPrice} max={maxPrice} value={minimum} onChange={e => setMinimum(Math.min(maximum - 1, Number(e.target.value)))} />
-              <input aria-label="Максимальная цена" type="range" min={minPrice} max={maxPrice} value={maximum} onChange={e => setMaximum(Math.max(minimum + 1, Number(e.target.value)))} />
+          {index === 1 && <form className="price-filter" onSubmit={applyPrice} onChange={() => setPriceError('')} aria-label="Фильтр по цене">
+            <strong>Цена, ₽</strong>
+            <div className="price-range" style={{
+              '--price-range-start': `${lowerPosition / sliderSteps * 100}%`,
+              '--price-range-end': `${upperPosition / sliderSteps * 100}%`,
+            }}>
+              <input aria-label="Минимальная цена на шкале" aria-valuetext={`${sliderMin} ₽`}
+                type="range" min="0" max={sliderSteps} value={lowerPosition}
+                onChange={e => setMinimum(String(Math.min(sliderMax, sliderToPrice(Number(e.target.value)))))} />
+              <input aria-label="Максимальная цена на шкале" aria-valuetext={`${sliderMax} ₽`}
+                type="range" min="0" max={sliderSteps} value={upperPosition}
+                onChange={e => setMaximum(String(Math.max(sliderMin, sliderToPrice(Number(e.target.value)))))} />
             </div>
-            <div>{minimum} - {maximum} ₽ <button onClick={() => {setBounds([minimum, maximum]); setPage(1)}}>Применить</button></div>
-          </section>}
+            <div className="price-filter-footer">
+              <div className="price-values">
+                <input aria-label="Цена от" inputMode="decimal" value={minimum} placeholder={String(minPrice)}
+                  style={{ width: `${Math.max(minimum.length, 1) + 0.25}ch` }}
+                  aria-describedby={priceError ? 'price-filter-error' : undefined}
+                  onFocus={e => e.currentTarget.select()} onChange={e => setMinimum(e.target.value)} />
+                <span aria-hidden="true">-</span>
+                <input aria-label="Цена до" inputMode="decimal" value={maximum} placeholder={String(maxPrice)}
+                  style={{ width: `${(maximum.length || String(maxPrice).length) + 0.25}ch` }}
+                  aria-describedby={priceError ? 'price-filter-error' : undefined}
+                  onFocus={e => e.currentTarget.select()} onChange={e => setMaximum(e.target.value)} />
+                <span aria-hidden="true">₽</span>
+              </div>
+              <button type="submit">Применить</button>
+            </div>
+            {priceError && <p className="price-filter-error" id="price-filter-error" role="alert">{priceError}</p>}
+          </form>}
           <fieldset><legend>{group}</legend>
             {group === 'Бренд' && <input className="brand-search" aria-label="Найти бренд" placeholder="Найти" value={brandQuery} onChange={e => setBrandQuery(e.target.value)} />}
             {shownOptions.map(option =>
