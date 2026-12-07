@@ -54,27 +54,34 @@
 .auth-dialog .auth-close,
 .auth-dialog .auth-back {
   position: absolute;
-  top: 10px;
+  display: grid;
+  place-items: center;
+  top: 14px;
   width: 32px;
   height: 32px;
   padding: 0;
   background: transparent;
-  color: var(--text);
-  font-size: 26px;
-  line-height: 1;
 }
 
-.auth-close { right: 16px; }
+.auth-close { right: 12px; }
+
+.auth-dialog--login .auth-close {
+  right: 23px;
+}
+
+.auth-dialog--register .auth-close,
+.auth-dialog--register .auth-back {
+  top: 10px;
+}
+
+.auth-close img,
+.auth-back img {
+  scale: 0.7;
+}
 
 .auth-dialog .auth-back {
   left: 16px;
-  display: grid;
-  place-items: center;
   border-radius: 50%;
-}
-
-.auth-back img {
-  transform: rotate(180deg);
 }
 
 .auth-form,

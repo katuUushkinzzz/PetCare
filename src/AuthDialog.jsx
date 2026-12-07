@@ -1,6 +1,8 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { register, signIn } from './auth'
-import chevron from './assets/favorites-arrow.svg'
+import backIcon from './assets/auth-back.svg'
+import loginCloseIcon from './assets/auth-login-close.svg'
+import registerCloseIcon from './assets/auth-register-close.svg'
 import './AuthDialog.css'
 
 function PasswordField({ label, visibilityLabel = 'пароль', showLabel = true, ...inputProps }) {
@@ -80,10 +82,12 @@ export default function AuthDialog({ onDismiss }) {
       <div className="auth-panel">
         {mode !== 'login' && (
           <button className="auth-back" type="button" aria-label="Назад ко входу" disabled={busy} onClick={() => changeMode('login')}>
-            <img src={chevron} width="9" height="12" alt="" />
+            <img src={backIcon} width="20" height="20" alt="" />
           </button>
         )}
-        <button className="auth-close" type="button" aria-label="Закрыть" disabled={busy} onClick={onDismiss}>×</button>
+        <button className="auth-close" type="button" aria-label="Закрыть" disabled={busy} onClick={onDismiss}>
+          <img src={creating ? registerCloseIcon : loginCloseIcon} width="20" height="20" alt="" />
+        </button>
         <h2 id="auth-title">{creating ? 'Создать аккаунт' : recovering ? 'Восстановление пароля' : 'ВХОД'}</h2>
         {recovering ? (
           <p className="auth-recovery">Восстановление пароля по почте пока недоступно.</p>
