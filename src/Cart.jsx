@@ -7,12 +7,34 @@ import useFavorites from './useFavorites'
 import useApiProducts from './useApiProducts'
 import { useCart, changeQuantity, removeFromCart, refreshCart } from './cart'
 import { getSession } from './auth'
+import { emailFormatHint, isValidEmail, normalizePhone, phoneFormatHint } from './contactValidation'
 import { productById, parseProductId } from './productById'
 import { productArticle } from './productArticle'
 import heartOutline from './assets/imgHeart.svg'
 import './Cart.css'
 
 const formatPrice = amount => amount.toLocaleString('ru-RU') + ' ₽'
+const requiredMessages = {
+  firstName: 'Введите имя',
+  phone: 'Введите телефон',
+  email: 'Введите электронную почту',
+  recipientName: 'Введите имя получателя',
+  recipientPhone: 'Введите телефон получателя',
+  city: 'Укажите город',
+  street: 'Укажите улицу и дом',
+}
+
+function CheckoutField({ label, name, error, className = '', ...inputProps }) {
+  const id = 'checkout-' + name
+  const errorId = id + '-error'
+  return <div className={`cart-field ${className}`}>
+    <label htmlFor={id}>{label}</label>
+    <input {...inputProps} id={id} name={name}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errorId : undefined} />
+    {error && <span className="cart-field-error" id={errorId} role="alert">{error}</span>}
+  </div>
+}
 
 export default function Cart() {
   const cart = useCart()
@@ -24,7 +46,9 @@ export default function Cart() {
   const help = selectedNeeds.reduce((sum, need) => sum + cart[need.id], 0)
   const helpTotal = selectedNeeds.reduce((sum, need) => sum + cart[need.id] * need.price, 0)
   const [otherRecipient, setOtherRecipient] = useState(false)
+  const [payment, setPayment] = useState('cash')
   const [checkoutError, setCheckoutError] = useState('')
+  const [fieldErrors, setFieldErrors] = useState({})
   const [placing, setPlacing] = useState(false)
   const requestKey = useRef(null)
   const user = getSession()
@@ -42,7 +66,23 @@ export default function Cart() {
     event.preventDefault()
     if (placing || !user || (!hasPersonal && !help) || missingPrice) return
 
-    const data = Object.fromEntries(new FormData(event.currentTarget))
+    const form = event.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    const errors = {}
+    for (const [name, message] of Object.entries(requiredMessages)) {
+      const field = form.elements.namedItem(name)
+      if (field?.required && !field.value.trim()) errors[name] = message
+    }
+    if (data.email?.trim() && !isValidEmail(data.email)) errors.email = emailFormatHint
+    for (const name of ['phone', 'recipientPhone']) {
+      if (data[name]?.trim() && !normalizePhone(data[name])) errors[name] = phoneFormatHint
+    }
+    setFieldErrors(errors)
+    const firstError = Object.keys(errors)[0]
+    if (firstError) {
+      form.elements.namedItem(firstError)?.focus()
+      return
+    }
     requestKey.current ??= crypto.randomUUID()
     setPlacing(true)
     setCheckoutError('')
@@ -145,35 +185,45 @@ export default function Cart() {
           <a className="cart-choose" href="/shelter-help#needs">К списку помощи</a>
         </section>
         </section>
-        <form className="cart-checkout" onChange={() => setCheckoutError('')} onSubmit={placeOrder}>
+        <form className="cart-checkout" noValidate onChange={event => {
+          setCheckoutError('')
+          const name = event.target.name
+          setFieldErrors(current => {
+            if (!current[name]) return current
+            const next = { ...current }
+            delete next[name]
+            return next
+          })
+        }} onSubmit={placeOrder}>
           <h2>Оформление заказа</h2>
           <fieldset disabled={placing}>
             <legend>{hasPersonal ? 'Получатель' : 'Контактные данные'}</legend>
             <div className="cart-fields">
-              <label>Имя*<input name="firstName" required autoComplete="given-name" defaultValue={user?.firstName} /></label>
-              <label>Фамилия<input name="lastName" autoComplete="family-name" /></label>
-              <label>Телефон*<input name="phone" required type="tel" autoComplete="tel" /></label>
-              <label>E-mail*<input name="email" required type="email" autoComplete="email" defaultValue={user?.email} /></label>
+              <CheckoutField label="Имя*" name="firstName" required autoComplete="given-name" defaultValue={user?.firstName} error={fieldErrors.firstName} />
+              <CheckoutField label="Фамилия" name="lastName" autoComplete="family-name" />
+              <CheckoutField label="Телефон*" name="phone" required type="tel" autoComplete="tel" error={fieldErrors.phone} />
+              <CheckoutField label="E-mail*" name="email" required type="email" autoComplete="email" defaultValue={user?.email} error={fieldErrors.email} />
             </div>
             {hasPersonal && <label className="cart-choice"><input type="checkbox" checked={otherRecipient} onChange={event => setOtherRecipient(event.target.checked)} />Будет получать другой человек</label>}
             {hasPersonal && otherRecipient && <div className="cart-fields">
-              <label>Имя получателя*<input name="recipientName" required /></label>
-              <label>Телефон получателя*<input name="recipientPhone" required type="tel" /></label>
+              <CheckoutField label="Имя получателя*" name="recipientName" required error={fieldErrors.recipientName} />
+              <CheckoutField label="Телефон получателя*" name="recipientPhone" required type="tel" error={fieldErrors.recipientPhone} />
             </div>}
           </fieldset>
           {hasPersonal && <fieldset disabled={placing}>
             <legend>Доставка личных покупок</legend>
             <div className="cart-fields">
-              <label className="cart-city">Город<input name="city" required={lines.length > 0} autoComplete="address-level2" /></label>
-              <label>Улица и дом<input name="street" required={lines.length > 0} autoComplete="address-line1" /></label>
-              <label>Квартира<input name="apartment" autoComplete="address-line2" /></label>
+              <CheckoutField className="cart-city" label="Город" name="city" required autoComplete="address-level2" error={fieldErrors.city} />
+              <CheckoutField label="Улица и дом" name="street" required autoComplete="address-line1" error={fieldErrors.street} />
+              <CheckoutField label="Квартира" name="apartment" autoComplete="address-line2" />
             </div>
           </fieldset>}
           {hasPersonal && <fieldset disabled={placing}>
             <legend>Способ оплаты</legend>
-            <label className="cart-choice"><input type="radio" name="payment" value="online" disabled />Картой онлайн</label>
-            <label className="cart-choice"><input type="radio" name="payment" value="sbp" disabled />QR-код (СБП)</label>
-            <label className="cart-choice"><input type="radio" name="payment" value="cash" defaultChecked />Наличными при получении</label>
+            <label className="cart-choice"><input type="radio" name="payment" value="online" checked={payment === 'online'} onChange={event => setPayment(event.target.value)} />Картой онлайн</label>
+            <label className="cart-choice"><input type="radio" name="payment" value="sbp" checked={payment === 'sbp'} onChange={event => setPayment(event.target.value)} />QR-код (СБП)</label>
+            <label className="cart-choice"><input type="radio" name="payment" value="cash" checked={payment === 'cash'} onChange={event => setPayment(event.target.value)} />Наличными при получении</label>
+            {payment !== 'cash' && <p className="cart-checkout-notes">Способ оплаты сохранится в заказе. Списания пока не будет.</p>}
           </fieldset>}
           <div className="cart-summary">
           <div><span>Личные покупки</span><span>{formatPrice(total)}</span></div>

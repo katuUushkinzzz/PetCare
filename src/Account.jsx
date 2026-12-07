@@ -4,6 +4,7 @@ import Footer from './Footer'
 import useFavorites from './useFavorites'
 import AccountOrders from './AccountOrders'
 import { getSession, signOut } from './auth'
+import { emailFormatHint, isValidEmail, normalizePhone, phoneFormatHint } from './contactValidation'
 import userIcon from './assets/profile-user.svg'
 import orderIcon from './assets/profile-orders.svg'
 import helpIcon from './assets/profile-heart.svg'
@@ -56,7 +57,7 @@ export default function Account() {
   const [notice, setNotice] = useState('')
   const [loadError, setLoadError] = useState('')
   const [error, setError] = useState('')
-  const [emailError, setEmailError] = useState('')
+  const [profileErrors, setProfileErrors] = useState({})
   const [busy, setBusy] = useState(false)
   const [exitError, setExitError] = useState('')
   const nameInput = useRef(null)
@@ -84,6 +85,18 @@ export default function Account() {
 
   function saveProfile(event) {
     event.preventDefault()
+    const errors = {}
+    if (!profile.firstName.trim()) errors.firstName = 'Введите имя'
+    if (!profile.email.trim()) errors.email = 'Введите почту'
+    else if (!isValidEmail(profile.email)) errors.email = emailFormatHint
+    if (profile.phone.trim() && !normalizePhone(profile.phone)) errors.phone = phoneFormatHint
+    setProfileErrors(errors)
+    const firstError = Object.keys(errors)[0]
+    if (firstError) {
+      event.currentTarget.elements.namedItem(firstError)?.focus()
+      return
+    }
+
     save(async () => {
       const { profile: updated } = await accountRequest('', { method: 'PUT', data: profile })
       setProfile(updated)
@@ -141,23 +154,18 @@ export default function Account() {
         </aside>
         {tab === 0 ? account ? <div className="account-content" aria-busy={busy}>
           <section><h2>Личные данные</h2><p className="account-hint">Здесь можно обновить информацию о себе</p>
-            <form onSubmit={saveProfile}>
+            <form noValidate onSubmit={saveProfile}>
               <div className="account-fields">{fields.map(([key,label,autoComplete,placeholder]) =>
-                <label key={key}>{label}<input ref={key === 'firstName' ? nameInput : undefined} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
+                <label key={key}>{label}<input name={key} ref={key === 'firstName' ? nameInput : undefined} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'}
                   autoComplete={autoComplete} required={key === 'firstName' || key === 'email'} disabled={busy} placeholder={placeholder} value={profile[key]}
-                  aria-invalid={key === 'email' && emailError ? true : undefined}
-                  aria-describedby={key === 'email' && emailError ? 'account-email-error' : undefined}
-                  onInvalid={key === 'email' ? event => {
-                    event.preventDefault()
-                    setEmailError(event.currentTarget.validity.valueMissing ? 'Введите почту' : 'Проверьте адрес почты, например name@example.com')
-                    event.currentTarget.focus()
-                  } : undefined}
+                  aria-invalid={profileErrors[key] ? true : undefined}
+                  aria-describedby={profileErrors[key] ? `account-${key}-error` : undefined}
                   onChange={e => {
                     setProfile({...profile, [key]:e.target.value})
-                    if (key === 'email') setEmailError('')
+                    if (profileErrors[key]) setProfileErrors(current => ({ ...current, [key]: '' }))
                     setNotice('')
                   }} />
-                  {key === 'email' && emailError && <span id="account-email-error" className="account-field-error" role="alert">{emailError}</span>}
+                  {profileErrors[key] && <span id={`account-${key}-error`} className="account-field-error" role="alert">{profileErrors[key]}</span>}
                 </label>)}</div>
               <div className="account-edit"><button type="button" disabled={busy} onClick={() => nameInput.current.focus()}>Изменить</button></div>
               <button className="account-save" disabled={busy}>Сохранить изменения</button>

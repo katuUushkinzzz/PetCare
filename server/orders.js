@@ -1,4 +1,7 @@
 import { findSessionUser, readJson } from './auth.js'
+import { isValidEmail, normalizePhone } from '../src/contactValidation.js'
+
+const personalPaymentMethods = ['cash', 'online', 'sbp']
 
 function text(value) {
   return typeof value === 'string' ? value.trim() : ''
@@ -41,9 +44,9 @@ export function createOrdersHandler(pool) {
       const requestKey = text(data?.requestKey)
       const contactName = [text(data?.firstName), text(data?.lastName)].filter(Boolean).join(' ')
       const email = text(data?.email).toLowerCase()
-      const contactPhone = text(data?.phone)
+      const contactPhone = normalizePhone(text(data?.phone))
       const recipientName = data?.otherRecipient === true ? text(data.recipientName) : contactName
-      const recipientPhone = data?.otherRecipient === true ? text(data.recipientPhone) : contactPhone
+      const recipientPhone = data?.otherRecipient === true ? normalizePhone(text(data.recipientPhone)) : contactPhone
       const city = text(data?.city)
       const street = text(data?.street)
       const apartment = text(data?.apartment)
@@ -52,13 +55,14 @@ export function createOrdersHandler(pool) {
       if (!/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(requestKey) ||
           !Number.isSafeInteger(data?.totalKopecks) || data.totalKopecks < 0 ||
           !text(data?.firstName) || contactName.length > 200 ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254 ||
-          !contactPhone || contactPhone.length > 40 || !recipientName || recipientName.length > 200 ||
-          !recipientPhone || recipientPhone.length > 40 || address.length > 500) {
+          !recipientName || recipientName.length > 200 || address.length > 500) {
         return send(400, { error: 'Проверьте контактные данные и адрес доставки' })
       }
-      if (data.payment !== 'cash' && data.payment !== 'reserve') {
-        return send(400, { error: 'Пока доступна оплата наличными при получении или резерв помощи' })
+      if (!isValidEmail(email)) return send(400, { error: 'Проверьте адрес электронной почты' })
+      if (!contactPhone) return send(400, { error: 'Проверьте контактный номер телефона' })
+      if (!recipientPhone) return send(400, { error: 'Проверьте номер телефона получателя' })
+      if (!personalPaymentMethods.includes(data.payment) && data.payment !== 'reserve') {
+        return send(400, { error: 'Выберите способ оплаты' })
       }
 
       const client = await pool.connect()
@@ -88,9 +92,9 @@ export function createOrdersHandler(pool) {
           return send(409, { error: 'Корзина пуста или в ней есть недоступный товар' })
         }
         const hasPersonal = lines.some(line => line.needId === null)
-        if (hasPersonal && (!city || !street || data.payment !== 'cash')) {
+        if (hasPersonal && (!city || !street || !personalPaymentMethods.includes(data.payment))) {
           await client.query('ROLLBACK')
-          return send(400, { error: 'Для личных покупок укажите адрес и оплату при получении' })
+          return send(400, { error: 'Для личных покупок укажите адрес и выберите способ оплаты' })
         }
         if (!hasPersonal && data.payment !== 'reserve') {
           await client.query('ROLLBACK')
@@ -143,9 +147,9 @@ export function createOrdersHandler(pool) {
         }
 
         const { rows: [order] } = await client.query(
-          `INSERT INTO public.orders (user_id, request_key, contact_name, contact_email, contact_phone, recipient_phone)
-           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
-          [user.id, requestKey, contactName, email, contactPhone, hasPersonal ? recipientPhone : null],
+          `INSERT INTO public.orders (user_id, request_key, contact_name, contact_email, contact_phone, recipient_phone, payment_method)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+          [user.id, requestKey, contactName, email, contactPhone, hasPersonal ? recipientPhone : null, data.payment],
         )
         await client.query(
           `WITH placed_items AS (

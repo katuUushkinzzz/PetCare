@@ -1,4 +1,5 @@
 import { findSessionUser, readJson } from './auth.js'
+import { isValidEmail, normalizePhone } from '../src/contactValidation.js'
 
 const profileFields = `
   first_name AS "firstName", COALESCE(last_name, '') AS "lastName",
@@ -63,14 +64,16 @@ export function createAccountHandler(pool) {
         const firstName = text(data?.firstName)
         const lastName = text(data?.lastName)
         const email = text(data?.email).toLowerCase()
-        const phone = text(data?.phone)
+        const enteredPhone = text(data?.phone)
+        const phone = normalizePhone(enteredPhone)
         const city = text(data?.city)
-        if (!firstName || firstName.length > 100 || lastName.length > 100 || phone.length > 40 || city.length > 100) {
+        if (!firstName || firstName.length > 100 || lastName.length > 100 || city.length > 100) {
           return send(400, { error: 'Проверьте имя и длину полей профиля' })
         }
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
+        if (!isValidEmail(email)) {
           return send(400, { error: 'Введите корректную электронную почту' })
         }
+        if (enteredPhone && !phone) return send(400, { error: 'Проверьте номер телефона' })
         const { rows: [profile] } = await pool.query(
           `UPDATE public.users SET first_name = $2, last_name = $3, email = $4, phone = $5, city = $6
            WHERE id = $1 RETURNING ${profileFields}`,

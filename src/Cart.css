@@ -236,8 +236,9 @@
   gap: 8px 22px;
 }
 
-.cart-fields label {
+.cart-field {
   display: grid;
+  align-content: start;
   gap: 3px;
   font-size: 15px;
 }
@@ -249,6 +250,17 @@
   border: 1px solid var(--green);
   border-radius: 20px;
   background: white;
+}
+
+.cart-fields input:focus {
+  outline: 1px solid var(--price);
+  outline-offset: 1px;
+}
+
+.cart-field-error {
+  color: var(--price);
+  font-size: 12px;
+  line-height: 1.4;
 }
 
 .cart-city {
