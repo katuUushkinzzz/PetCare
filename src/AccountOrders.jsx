@@ -46,7 +46,7 @@ export default function AccountOrders({ helpOnly = false }) {
           : <ul className="account-orders">
             {orders.map(order => <li key={order.id}>
               <div className="account-order-heading">
-                <h3>Заказ №{order.id}</h3>
+                <h3>Заказ №{order.orderNumber}</h3>
                 {!helpOnly && <span>{statuses[order.status] ?? order.status}</span>}
               </div>
               <time dateTime={order.createdAt}>{date.format(new Date(order.createdAt))}</time>

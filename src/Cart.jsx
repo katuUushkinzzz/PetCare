@@ -40,8 +40,8 @@ export default function Cart() {
   const cart = useCart()
   const apiProducts = useApiProducts()
   const { favorites, toggleFavorite } = useFavorites()
-  const [orderId, setOrderId] = useState(null)
-  const { shelters, needs } = useShelters(orderId)
+  const [orderNumber, setOrderNumber] = useState(null)
+  const { shelters, needs } = useShelters(orderNumber)
   const selectedNeeds = needs.filter(need => cart[need.id] > 0)
   const help = selectedNeeds.reduce((sum, need) => sum + cart[need.id], 0)
   const helpTotal = selectedNeeds.reduce((sum, need) => sum + cart[need.id] * need.price, 0)
@@ -86,7 +86,7 @@ export default function Cart() {
     requestKey.current ??= crypto.randomUUID()
     setPlacing(true)
     setCheckoutError('')
-    setOrderId(null)
+    setOrderNumber(null)
     try {
       const response = await fetch('/api/orders', {
         method: 'POST',
@@ -101,7 +101,7 @@ export default function Cart() {
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error ?? 'Не удалось оформить заказ')
-      setOrderId(result.orderId)
+      setOrderNumber(result.orderNumber)
       requestKey.current = null
       await refreshCart()
     } catch (issue) {
@@ -242,7 +242,15 @@ export default function Cart() {
             {placing ? 'Оформляем заказ…' : help && !hasPersonal ? 'Зарезервировать помощь' : 'Подтвердить заказ'}
           </button>}
           {checkoutError && <p role="alert">{checkoutError}</p>}
-          {orderId && <p role="status">Заказ №{orderId} оформлен. <a href="/account?tab=orders">Мои заказы</a></p>}
+          {orderNumber && <div className="cart-order-success">
+            <span className="cart-order-success-icon" aria-hidden="true">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="m3.5 8 3 3 6-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </span>
+            <strong role="status">Заказ №{orderNumber} оформлен</strong>
+            <a href="/account?tab=orders">Мои заказы <span aria-hidden="true">→</span></a>
+          </div>}
         </form>
       </div>
     </main>

@@ -24,7 +24,7 @@ export function createOrdersHandler(pool) {
 
       if (request.method === 'GET') {
         const { rows } = await pool.query(
-          `SELECT o.id, o.status, o.created_at AS "createdAt",
+          `SELECT o.id, o.customer_order_number AS "orderNumber", o.status, o.created_at AS "createdAt",
                   (o.delivery_cost + COALESCE(SUM(i.line_total), 0))::double precision AS total,
                   COALESCE(jsonb_agg(jsonb_build_object(
                     'sku', i.product_sku, 'name', i.product_name, 'quantity', i.quantity,
@@ -73,11 +73,12 @@ export function createOrdersHandler(pool) {
           'SELECT id FROM public.carts WHERE user_id = $1 FOR UPDATE', [user.id],
         )
         const { rows: [previous] } = await client.query(
-          'SELECT id FROM public.orders WHERE user_id = $1 AND request_key = $2', [user.id, requestKey],
+          'SELECT id, customer_order_number AS "orderNumber" FROM public.orders WHERE user_id = $1 AND request_key = $2',
+          [user.id, requestKey],
         )
         if (previous) {
           await client.query('COMMIT')
-          return send(200, { orderId: previous.id })
+          return send(200, { orderId: previous.id, orderNumber: previous.orderNumber })
         }
 
         const { rows: lines } = await client.query(
@@ -147,8 +148,13 @@ export function createOrdersHandler(pool) {
         }
 
         const { rows: [order] } = await client.query(
-          `INSERT INTO public.orders (user_id, request_key, contact_name, contact_email, contact_phone, recipient_phone, payment_method)
-           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
+          `INSERT INTO public.orders (user_id, request_key, contact_name, contact_email, contact_phone,
+                                      recipient_phone, payment_method, customer_order_number)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, (
+             SELECT COALESCE(MAX(customer_order_number), 0) + 1
+             FROM public.orders WHERE user_id = $1
+           ))
+           RETURNING id, customer_order_number AS "orderNumber"`,
           [user.id, requestKey, contactName, email, contactPhone, hasPersonal ? recipientPhone : null, data.payment],
         )
         await client.query(
@@ -170,7 +176,7 @@ export function createOrdersHandler(pool) {
         )
         await client.query('DELETE FROM public.cart_items WHERE cart_id = $1', [cart.id])
         await client.query('COMMIT')
-        return send(201, { orderId: order.id })
+        return send(201, { orderId: order.id, orderNumber: order.orderNumber })
       } catch (error) {
         await client.query('ROLLBACK')
         throw error
