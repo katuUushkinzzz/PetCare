@@ -5,6 +5,8 @@ import loginCloseIcon from './assets/auth-login-close.svg'
 import registerCloseIcon from './assets/auth-register-close.svg'
 import './AuthDialog.css'
 
+const passwordMismatchMessage = 'Пароли не совпадают'
+
 function PasswordField({ label, visibilityLabel = 'пароль', showLabel = true, ...inputProps }) {
   const id = useId()
   const [visible, setVisible] = useState(false)
@@ -59,7 +61,7 @@ export default function AuthDialog({ onDismiss }) {
     const password = data.get('password')
     const firstName = data.get('firstName')?.trim()
     if (creating && (!firstName || password !== data.get('confirmation'))) {
-      setError(!firstName ? 'Введите имя' : 'Пароли не совпадают')
+      setError(!firstName ? 'Введите имя' : passwordMismatchMessage)
       return
     }
 
@@ -118,7 +120,11 @@ export default function AuthDialog({ onDismiss }) {
                 <button type="button" disabled={busy} onClick={() => changeMode('recovery')}>Забыли пароль?</button>
               </div>
             )}
-            {error && <p className="auth-error" role="alert">{error}</p>}
+            {error && (
+              <p className={error === passwordMismatchMessage ? 'auth-field-error' : 'auth-error'} role="alert">
+                {error}
+              </p>
+            )}
             <button type="submit" className="auth-submit" disabled={busy}>{creating ? 'Зарегистрироваться' : 'Войти'}</button>
           </form>
         )}
