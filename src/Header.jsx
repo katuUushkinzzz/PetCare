@@ -81,11 +81,11 @@ export default function Header({ catalog = false, account = false, favoritesPage
                     <img alt="" className="image-stretch" src={favoritesPage ? activeHeart : imgVector} />
                   </div>
                 </div>
-                <CountBadge count={favorites} />
+                <CountBadge key={favorites} count={favorites} />
               </a>
               <a href="/cart" className="header-tool" aria-label={`Корзина, товаров: ${cart}`} aria-current={location.pathname.replace(/\/$/, '') === '/cart' ? 'page' : undefined}>
                 <img alt="" className="image-fill" src={imgCartIcon1} />
-                <CountBadge count={cart} />
+                <CountBadge key={cart} count={cart} />
               </a>
             </div>
           </div>

@@ -348,3 +348,14 @@
 main [id] {
   scroll-margin-top: 98px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .header-count-value {
+    display: inline-block;
+    animation: header-count-pop 260ms ease-out;
+  }
+
+  @keyframes header-count-pop {
+    45% { transform: scale(1.3); }
+  }
+}

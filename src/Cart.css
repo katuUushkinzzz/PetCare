@@ -523,3 +523,16 @@ a.header-tool[href="/cart"][aria-current="page"] img {
   margin-top: 4px;
   font-size: 14px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cart-order-success-icon {
+    animation: cart-confirmation-appear 240ms ease-out;
+  }
+
+  @keyframes cart-confirmation-appear {
+    from {
+      opacity: 0;
+      transform: scale(0.75);
+    }
+  }
+}

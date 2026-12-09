@@ -24,7 +24,10 @@ function NeedCard({ need, reserved, shelterName }) {
       <strong>{need.name}</strong>
       <p className="need-price">{need.price} ₽ / шт.</p>
       <div className="need-progress"><span>Получено {received} из {goal} уп.</span><span title="С учётом резерва и корзины">{percent}%</span></div>
-      <progress value={progress} max={goal} aria-label="Прогресс потребности приюта" />
+      <div className="need-progress-track" role="progressbar" aria-label="Прогресс потребности приюта"
+        aria-valuenow={progress} aria-valuemax={goal}>
+        <div className="need-progress-fill" style={{ width: `${percent}%` }} />
+      </div>
       <small>Зарезервировано {confirmedReserve} уп.<br />Доступно {remaining} уп.</small>
       {(shelterName || need.demo) && (
         <small className="need-shelter">{[shelterName, need.demo && 'Пример потребности'].filter(Boolean).join(' · ')}</small>
