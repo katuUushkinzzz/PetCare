@@ -44,21 +44,11 @@
   list-style: none;
 }
 
-.cart-item,
-.cart-need {
+.cart-item {
   display: grid;
   grid-template-columns: 180px minmax(0, 1fr) 218px;
   column-gap: 20px;
   align-items: start;
-}
-
-.cart-item {
-  padding: 18px;
-  border: 1px solid #e8e2d9;
-}
-
-.cart-item + .cart-item {
-  border-top: 0;
 }
 
 .cart-image {
@@ -108,7 +98,6 @@
 }
 
 .cart-need .cart-product > small:last-child {
-  grid-column: 2 / -1;
   grid-row: 4;
   margin-top: 4px;
 }
@@ -177,10 +166,19 @@
   font-size: 14px;
 }
 
+.cart-item,
 .cart-shelter {
-  padding: 16px 20px;
   border-radius: 20px;
   background: var(--product-placeholder);
+}
+
+.cart-shelter {
+  padding: 18px 22px 58px;
+}
+
+.cart-item + .cart-item,
+.cart-shelter + .cart-shelter {
+  margin-top: 16px;
 }
 
 .cart-shelter h3 {
@@ -189,9 +187,33 @@
 }
 
 .cart-need {
-  grid-template-rows: auto auto auto 1fr;
+  display: grid;
+  grid-template-columns: min(36%, 180px) minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto) 1fr;
+  column-gap: 20px;
+  align-items: start;
 }
 
+.cart-need .cart-line-summary {
+  grid-column: 2;
+  grid-row: 5;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  column-gap: clamp(14px, 4vw, 64px);
+  margin-top: 20px;
+}
+
+.cart-need .cart-quantity {
+  color: var(--price);
+  font-weight: 600;
+}
+
+.cart-need .cart-price {
+  white-space: nowrap;
+}
+
+.cart-item .cart-image,
 .cart-need .cart-image {
   background: var(--background);
 }
@@ -200,7 +222,7 @@
   display: block;
   width: fit-content;
   margin: 16px auto 0;
-  padding: 8px 16px;
+  padding: 8px 34px;
   border-radius: 17px;
   background: var(--accent);
   color: white;
@@ -402,16 +424,14 @@
   min-width: 0;
 }
 
-.cart-layout > section > h2 {
-  position: relative;
-  z-index: 1;
-  margin: 0 0 -28px;
-  padding-left: 4px;
+.cart-purchases > h2 {
+  margin: 0 0 10px;
+  margin-inline: 6px;
 }
 
-.cart-items:not(:empty) .cart-item {
-  min-height: 240px;
-  padding: 42px 20px 18px;
+.cart-item {
+  min-height: 216px;
+  padding: 18px 22px;
   grid-template-rows: auto auto auto 1fr;
   row-gap: 0;
   font-size: 16px;
@@ -481,18 +501,7 @@ a.header-tool[href="/cart"][aria-current="page"] img {
 }
 
 /* Рамки блоков и нижняя часть заказа */
-.cart-items {
-  border: 1px dotted #dcd6cc;
-}
-
-.cart-item {
-  border: 0;
-}
-
-.cart-item + .cart-item {
-  border-top: 1px solid #e8e2d9;
-}
-
+.cart-purchases,
 .cart-help {
   padding: 8px 0 16px;
   border: 1px dotted #dcd6cc;
