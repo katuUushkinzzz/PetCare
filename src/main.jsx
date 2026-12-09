@@ -10,14 +10,16 @@ import Favorites from './Favorites.jsx'
 import Cart from './Cart.jsx'
 import ProductPage from './ProductPage.jsx'
 import ShelterHelp from './ShelterHelp.jsx'
+import About from './About.jsx'
 
 const routes = {
+  '/about': [About, 'О нас'],
   '/admin/orders': [AdminOrders, 'Управление заказами'],
-  '/shelter-help': [ShelterHelp, 'Помощь приютам'],
   '/catalog': [Catalog, 'Каталог'],
   '/favorites': [Favorites, 'Избранное'],
   '/cart': [Cart, 'Корзина'],
   '/product': [ProductPage, 'Карточка товара'],
+  '/shelter-help': [ShelterHelp, 'Помощь приютам'],
 }
 loadSession().then(() => {
   const path = location.pathname.replace(/\/$/, '')
