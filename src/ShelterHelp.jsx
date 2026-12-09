@@ -22,11 +22,13 @@ function NeedCard({ need, reserved, shelterName }) {
     </div>
     <div className="need-details">
       <strong>{need.name}</strong>
-      <small>{shelterName}{need.demo && ' · Пример потребности'}</small>
       <p className="need-price">{need.price} ₽ / шт.</p>
-      <div className="need-progress"><span>Учтено {progress} из {goal} уп.</span><span>{percent}%</span></div>
+      <div className="need-progress"><span>Получено {received} из {goal} уп.</span><span title="С учётом резерва и корзины">{percent}%</span></div>
       <progress value={progress} max={goal} aria-label="Прогресс потребности приюта" />
-      <small>Получено {received} уп. · В резерве {confirmedReserve} уп.<br />Доступно {remaining} уп.</small>
+      <small>Зарезервировано {confirmedReserve} уп.<br />Доступно {remaining} уп.</small>
+      {(shelterName || need.demo) && (
+        <small className="need-shelter">{[shelterName, need.demo && 'Пример потребности'].filter(Boolean).join(' · ')}</small>
+      )}
       <div className="need-actions">
         <div className="need-quantity">
           <button aria-label="Уменьшить количество" disabled={selected <= 1} onClick={() => setCount(selected - 1)}>−</button>
@@ -102,7 +104,7 @@ export default function ShelterHelp() {
         {matchingNeeds.length ? (
           <div className="need-grid">{matchingNeeds.map(need => (
             <NeedCard key={need.id} need={need} reserved={cart[need.id] || 0}
-              shelterName={matches.find(shelter => shelter.id === need.shelter)?.name} />
+              shelterName={shelters.find(shelter => shelter.id === need.shelter)?.name} />
           ))}</div>
         ) : <p>Нет потребностей по этому запросу.</p>}
       </section>
