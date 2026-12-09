@@ -12,6 +12,7 @@
     "db:migrate": "node --env-file-if-exists=.env server/migrate.js",
     "db:import-products": "node --env-file-if-exists=.env server/import-products.js",
     "db:import-shelters": "node --env-file-if-exists=.env server/import-shelters.js",
+    "db:enrich-products": "node --env-file-if-exists=.env server/enrich-products.js",
     "preview": "vite preview"
   },
   "dependencies": {
