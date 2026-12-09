@@ -327,6 +327,34 @@
 .account-orders ul {
   margin: 12px 0;
 }
+
+.account-order-shelter {
+  display: block;
+  margin-top: 5px;
+}
+
+.account-order-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.account-order-total .account-save {
+  height: 32px;
+  padding-inline: 14px;
+  font-size: 14px;
+}
+
+.account-repeat-result {
+  margin: 8px 0 0;
+  color: var(--price);
+}
+
+.account-repeat-result a {
+  text-decoration: underline;
+}
 .account-admin-link {
   display: inline-block;
   margin: 8px 0;

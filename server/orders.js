@@ -7,6 +7,60 @@ function text(value) {
   return typeof value === 'string' ? value.trim() : ''
 }
 
+async function repeatOrder(pool, userId, orderId, send) {
+  if (typeof orderId !== 'string' || !/^[1-9]\d{0,18}$/.test(orderId) ||
+      BigInt(orderId) > 9223372036854775807n) {
+    return send(400, { error: 'Некорректный номер заказа' })
+  }
+
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const { rowCount } = await client.query(
+      'SELECT id FROM public.orders WHERE id = $1 AND user_id = $2', [orderId, userId],
+    )
+    if (!rowCount) {
+      await client.query('ROLLBACK')
+      return send(404, { error: 'Заказ не найден' })
+    }
+
+    await client.query('INSERT INTO public.carts (user_id) VALUES ($1) ON CONFLICT (user_id) DO NOTHING', [userId])
+    const { rows: [cart] } = await client.query(
+      'SELECT id FROM public.carts WHERE user_id = $1 FOR UPDATE', [userId],
+    )
+    const { rows: [result] } = await client.query(
+      `WITH requested AS (
+         SELECT product_id, SUM(quantity) AS quantity
+         FROM public.order_items WHERE order_id = $1 AND need_id IS NULL GROUP BY product_id
+       ), available AS (
+         SELECT p.id, GREATEST(0, LEAST(r.quantity,
+           COALESCE(s.quantity - s.reserved_quantity, 2147483647) - COALESCE(c.quantity, 0)
+         ))::integer AS quantity
+         FROM requested AS r
+         JOIN public.products AS p ON p.id = r.product_id AND p.is_active
+         LEFT JOIN public.inventory AS s ON s.product_id = p.id
+         LEFT JOIN public.cart_items AS c ON c.cart_id = $2 AND c.product_id = p.id AND c.need_id IS NULL
+       ), added AS (
+         INSERT INTO public.cart_items AS c (cart_id, product_id, quantity)
+         SELECT $2, id, quantity FROM available WHERE quantity > 0
+         ON CONFLICT (cart_id, product_id) WHERE need_id IS NULL
+         DO UPDATE SET quantity = c.quantity + EXCLUDED.quantity
+         RETURNING product_id
+       )
+       SELECT COALESCE(SUM(a.quantity), 0)::text AS added,
+              (SELECT COALESCE(SUM(quantity), 0) FROM requested)::text AS requested
+       FROM added JOIN available AS a ON a.id = added.product_id`, [orderId, cart.id],
+    )
+    await client.query('COMMIT')
+    return send(200, result)
+  } catch (error) {
+    await client.query('ROLLBACK')
+    throw error
+  } finally {
+    client.release()
+  }
+}
+
 export function createOrdersHandler(pool) {
   return async function handleOrders(request, response, send, helpOnly) {
     response.setHeader('Cache-Control', 'no-store')
@@ -41,6 +95,7 @@ export function createOrdersHandler(pool) {
       }
 
       const data = await readJson(request)
+      if (data?.repeatOrderId !== undefined) return await repeatOrder(pool, user.id, data.repeatOrderId, send)
       const requestKey = text(data?.requestKey)
       const contactName = [text(data?.firstName), text(data?.lastName)].filter(Boolean).join(' ')
       const email = text(data?.email).toLowerCase()
