@@ -138,7 +138,7 @@
   background: rgb(76 149 108 / 12%);
 }
 
-.auth-dialog .auth-form input:is(:autofill, :-webkit-autofill) {
+.auth-dialog--login .auth-form input:is(:autofill, :-webkit-autofill) {
   box-shadow: inset 0 0 0 100px var(--background);
   -webkit-text-fill-color: var(--text);
   caret-color: var(--text);
