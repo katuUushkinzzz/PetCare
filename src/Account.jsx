@@ -157,7 +157,13 @@ export default function Account() {
               <small>{user.role === 'admin' ? 'Администратор' : 'Покупатель'}</small>
             </div>
           </div>
-          {tabs.map(([label, icon], i) => <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => {setTab(i); setNotice('')}}><img src={icon} alt="" />{label}</button>)}
+          {tabs.map(([label, icon], i) => (
+            <button key={label} aria-current={tab === i ? 'page' : undefined}
+              onClick={() => { setTab(i); setNotice('') }}>
+              <span className="account-tab-icon" aria-hidden="true" style={{ '--tab-icon': `url("${icon}")` }} />
+              {label}
+            </button>
+          ))}
           <hr/><a className="exit-account" href="/" onClick={exit}><img src={exitIcon} alt="" />Выйти</a>
           {exitError && <p role="alert">{exitError}</p>}
         </aside>

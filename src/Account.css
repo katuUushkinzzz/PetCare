@@ -95,7 +95,21 @@
   border-radius: 3px;
 }
 
-.account-main aside button img,
+.account-tab-icon {
+  flex: 0 0 25px;
+  height: 25px;
+  background: currentColor;
+  mask: var(--tab-icon) center / 23px no-repeat;
+}
+
+.account-main aside button:first-of-type .account-tab-icon {
+  mask-size: 30px;
+}
+
+.account-main aside button:nth-of-type(2) .account-tab-icon {
+  mask-size: 27px;
+}
+
 .exit-account img {
   width: 25px;
   height: 25px;
