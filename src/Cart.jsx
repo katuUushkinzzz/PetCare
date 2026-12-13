@@ -202,8 +202,8 @@ export default function Cart() {
             <legend>{hasPersonal ? 'Получатель' : 'Контактные данные'}</legend>
             <div className="cart-fields">
               <CheckoutField label="Имя*" name="firstName" required autoComplete="given-name" defaultValue={user?.firstName} error={fieldErrors.firstName} />
-              <CheckoutField label="Фамилия" name="lastName" autoComplete="family-name" />
-              <CheckoutField label="Телефон*" name="phone" required type="tel" autoComplete="tel" error={fieldErrors.phone} />
+              <CheckoutField label="Фамилия" name="lastName" autoComplete="family-name" defaultValue={user?.lastName ?? ''} />
+              <CheckoutField label="Телефон*" name="phone" required type="tel" autoComplete="tel" defaultValue={user?.phone ?? ''} error={fieldErrors.phone} />
               <CheckoutField label="E-mail*" name="email" required type="email" autoComplete="email" defaultValue={user?.email} error={fieldErrors.email} />
             </div>
             {hasPersonal && <label className="cart-choice"><input type="checkbox" checked={otherRecipient} onChange={event => setOtherRecipient(event.target.checked)} />Будет получать другой человек</label>}
@@ -215,7 +215,7 @@ export default function Cart() {
           {hasPersonal && <fieldset disabled={placing}>
             <legend>Доставка личных покупок</legend>
             <div className="cart-fields">
-              <CheckoutField className="cart-city" label="Город" name="city" required autoComplete="address-level2" error={fieldErrors.city} />
+              <CheckoutField className="cart-city" label="Город" name="city" required autoComplete="address-level2" defaultValue={user?.city ?? ''} error={fieldErrors.city} />
               <CheckoutField label="Улица и дом" name="street" required autoComplete="address-line1" error={fieldErrors.street} />
               <CheckoutField label="Квартира" name="apartment" autoComplete="address-line2" />
             </div>

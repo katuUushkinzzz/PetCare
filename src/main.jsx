@@ -11,6 +11,7 @@ import Cart from './Cart.jsx'
 import ProductPage from './ProductPage.jsx'
 import ShelterHelp from './ShelterHelp.jsx'
 import About from './About.jsx'
+import PageFeedback from './PageFeedback.jsx'
 
 const routes = {
   '/about': [About, 'О нас'],
@@ -31,6 +32,7 @@ loadSession().then(() => {
   createRoot(document.getElementById('root')).render(
     <StrictMode>
       <Page />
+      <PageFeedback />
     </StrictMode>,
   )
 })

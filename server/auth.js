@@ -48,7 +48,8 @@ export async function findSessionUser(pool, request) {
   if (!hash) return null
 
   const { rows: [user] } = await pool.query(
-    `SELECT u.id, u.first_name AS "firstName", u.email, u.role
+    `SELECT u.id, u.first_name AS "firstName", u.last_name AS "lastName",
+            u.email, u.phone, u.city, u.role
      FROM public.auth_sessions AS s JOIN public.users AS u ON u.id = s.user_id
      WHERE s.token_hash = $1 AND s.expires_at > now() AND u.is_active`, [hash],
   )

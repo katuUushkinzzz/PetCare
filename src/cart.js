@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { getSession } from './auth'
+import { notify } from './notify'
 
 const key = 'petcare.cart'
 let accountCart = { items: {}, loaded: false, error: '' }
@@ -80,15 +81,23 @@ export function removeFromCart(id) {
   return changeQuantity(id, -(readLocal(key)[id] || 0))
 }
 
-export function changeHelpQuantity(need, change) {
+export async function changeHelpQuantity(need, change) {
   if (!change) return
-  if (!getSession()) return changeLocal(key, need.id, change)
-  if (need.needId) return updateQuantity('/needs/' + need.needId, { change })
-  updateAccount({ error: 'Дождитесь загрузки потребностей приютов и попробуйте ещё раз' })
+  if (!getSession()) {
+    changeLocal(key, need.id, change)
+  } else if (need.needId) {
+    if (!await updateQuantity('/needs/' + need.needId, { change })) return
+  } else {
+    updateAccount({ error: 'Дождитесь загрузки потребностей приютов и попробуйте ещё раз' })
+    return
+  }
+  if (change > 0) notify(`Добавлено для приюта: ${change} уп.`)
 }
 
-export function addToCart(id) {
-  return changeQuantity(id, 1)
+export async function addToCart(id) {
+  const added = await changeQuantity(id, 1)
+  if (added) notify('Товар добавлен в корзину')
+  return added
 }
 
 export function refreshCart() {

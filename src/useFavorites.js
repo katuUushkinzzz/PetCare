@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { getSession } from './auth'
+import { notify } from './notify'
 import { parseProductId } from './productById'
 
 const key = 'petcare.favorites'
@@ -60,6 +61,7 @@ async function toggleAccountFavorite(id) {
     const { favorite } = await request('/' + encodeURIComponent(id), method)
     const ids = accountFavorites.ids.filter(item => item !== id)
     updateAccountFavorites({ ids: favorite ? [...ids, id] : ids })
+    notify(favorite ? 'Добавлено в избранное' : 'Удалено из избранного')
   } catch (error) {
     updateAccountFavorites({ error: error instanceof SyntaxError ? 'Не удалось обновить избранное' : error.message })
   } finally {
@@ -88,6 +90,7 @@ export default function useFavorites() {
     const ids = readIds(guestSnapshot())
     const next = ids.includes(id) ? ids.filter(item => item !== id) : [...ids, id]
     localStorage.setItem(key, JSON.stringify(next))
+    notify(next.includes(id) ? 'Добавлено в избранное' : 'Удалено из избранного')
     window.dispatchEvent(new Event(changed))
   }
   return { favorites, toggleFavorite, error: signedIn ? state.error : '' }
