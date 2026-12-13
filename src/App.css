@@ -3,7 +3,6 @@
 }
 
 .home-page {
-  zoom: calc(100cqw / 1440px);
   background: rgba(250,248,245,0.2);
   align-content: stretch;
   display: flex;
@@ -21,9 +20,6 @@
 
 .hero {
   background: #efece6;
-  border-width: 1px;
-  border-color: black;
-  border-style: solid;
   height: 788px;
   overflow: clip;
   position: relative;

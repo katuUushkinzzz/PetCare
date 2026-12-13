@@ -1,5 +1,4 @@
 .catalog-page {
-  zoom: calc(100cqw / 1440px);
   width: 1440px;
   margin: auto;
   color: var(--text);

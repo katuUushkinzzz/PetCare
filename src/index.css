@@ -13,6 +13,7 @@ p {
 }
 
 body {
+  background: var(--background);
   font-family: 'Montserrat Variable',sans-serif;
 }
 
@@ -84,6 +85,18 @@ body {
 
 #root {
   container-type: inline-size;
+}
+
+.home-page,
+.catalog-page,
+.account-page {
+  zoom: calc(100cqw / 1600px);
+}
+
+.hero,
+.site-footer {
+  box-shadow: 0 0 0 100vmax var(--product-placeholder);
+  clip-path: inset(0 -100vmax);
 }
 
 a {
