@@ -47,11 +47,14 @@ function NeedCard({ need, reserved, shelterName }) {
 export default function ShelterHelp() {
   const { favorites } = useFavorites()
   const cart = useCart()
-  const { shelters, needs } = useShelters()
+  const { shelters, needs, loading } = useShelters()
+  const detail = location.pathname.replace(/\/$/, '') === '/shelter'
+  const shelterId = new URLSearchParams(location.search).get('id')
   const [query, setQuery] = useState('')
   const [expanded, setExpanded] = useState(false)
   const searchWords = query.toLocaleLowerCase('ru').match(/[\p{L}\p{N}]+/gu) ?? []
   const matches = shelters.filter(shelter => {
+    if (detail) return String(shelter.id) === shelterId
     const text = `${shelter.name} ${shelter.address}`.toLocaleLowerCase('ru')
     return searchWords.every(word => text.includes(word))
   })
@@ -60,9 +63,11 @@ export default function ShelterHelp() {
   return <div className="catalog-page">
     <div className="catalog-header"><Header shelterHelp favorites={favorites.length} /></div>
     <main className="shelter-help">
-      <nav><a href="/">Главная</a> / <strong>Помощь приютам</strong></nav>
-      <h1>Помощь приютам</h1>
-      <div className="shelter-select">
+      <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / {detail
+        ? <><a href="/shelter-help">Помощь приютам</a> / <strong>{matches[0]?.name ?? 'Приют'}</strong></>
+        : <strong>Помощь приютам</strong>}</nav>
+      <h1>{detail ? matches[0]?.name ?? 'Приют' : 'Помощь приютам'}</h1>
+      {!detail && <div className="shelter-select">
         <label htmlFor="shelter-search">Приюты</label>
         <div className="shelter-search">
           <input id="shelter-search" type="search" placeholder="Найти" value={query} onChange={event => setQuery(event.target.value)} />
@@ -78,9 +83,15 @@ export default function ShelterHelp() {
             </svg>
           </button>
         )}
-      </div>
+      </div>}
+      {detail ? matches[0] ? <section className="shelter-profile">
+        <img src={matches[0].photo} alt={matches[0].name} />
+        <div><h2>О приюте</h2><p>{matches[0].description}</p><p>{matches[0].address}</p>
+          <a href="#needs">Посмотреть потребности ↓</a>
+        </div>
+      </section> : <p role="status">{loading ? 'Загружаем приют…' : 'Приют не найден'} <a href="/shelter-help">К списку приютов</a></p> :
       <div className="shelter-overview">
-        <div className="shelter-list" id="shelter-list">{!matches.length && <p role="status">Приюты не найдены</p>}{visibleShelters.map(s => <article className="shelter-row" key={s.id}>
+        <div className="shelter-list" id="shelter-list">{!matches.length && <p role="status">Приюты не найдены</p>}{visibleShelters.map(s => <a href={'/shelter?id=' + encodeURIComponent(s.id)} className="shelter-row" key={s.id}>
           <div>
             <h2>{s.name}</h2>
             <p className="shelter-address">
@@ -93,7 +104,7 @@ export default function ShelterHelp() {
             <p>{s.description}</p>
           </div>
           <img src={s.photo} alt="" />
-        </article>)}</div>
+        </a>)}</div>
         <aside className="shelter-guide" aria-labelledby="help-guide-title">
           <h2 id="help-guide-title">Как помочь</h2>
           <ol className="shelter-steps">
@@ -102,15 +113,15 @@ export default function ShelterHelp() {
             <li><a href="/cart#shelter-needs">Проверьте помощь в корзине</a></li>
           </ol>
         </aside>
-      </div>
-      <section className="shelter-needs" id="needs"><h2>Актуальные потребности</h2>
+      </div>}
+      {(!detail || matches.length > 0) && <section className="shelter-needs" id="needs"><h2>Актуальные потребности</h2>
         {matchingNeeds.length ? (
           <div className="need-grid">{matchingNeeds.map(need => (
             <NeedCard key={need.id} need={need} reserved={cart[need.id] || 0}
               shelterName={shelters.find(shelter => shelter.id === need.shelter)?.name} />
           ))}</div>
         ) : <p>Нет потребностей по этому запросу.</p>}
-      </section>
+      </section>}
       <div className="shelter-bottom"><span>ⓘ　Товары для приюта появятся в разделе «Помощь приютам» в корзине</span><a href="/cart#shelter-needs">Перейти в корзину →</a></div>
     </main><Footer />
   </div>

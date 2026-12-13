@@ -12,8 +12,15 @@ import ProductPage from './ProductPage.jsx'
 import ShelterHelp from './ShelterHelp.jsx'
 import About from './About.jsx'
 import PageFeedback from './PageFeedback.jsx'
+import StoreAdmin from './StoreAdmin.jsx'
+import Faq from './Faq.jsx'
+import './Features.css'
 
 const routes = {
+  '/admin/products': [StoreAdmin, 'Управление товарами'],
+  '/admin/statistics': [StoreAdmin, 'Статистика'],
+  '/faq': [Faq, 'Частые вопросы'],
+  '/shelter': [ShelterHelp, 'Приют'],
   '/about': [About, 'О нас'],
   '/admin/orders': [AdminOrders, 'Управление заказами'],
   '/catalog': [Catalog, 'Каталог'],

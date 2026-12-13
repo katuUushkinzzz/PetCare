@@ -1,4 +1,7 @@
 import { useRef, useState } from 'react'
+import useApiProducts from './useApiProducts'
+import { visibleCatalogProducts } from './catalogProducts'
+import { productArticle } from './productArticle'
 import AuthDialog from './AuthDialog'
 import { getSession } from './auth'
 import './Header.css'
@@ -15,6 +18,23 @@ import imgPhone from './assets/imgPhone.svg'
 import imgMail from './assets/imgMail.svg'
 import imgDiversity1 from './assets/imgDiversity1.svg'
 
+function Suggestions({ query }) {
+  const products = useApiProducts('catalog')
+  const words = query.toLowerCase().replaceAll('ё', 'е').trim().split(/\s+/)
+  const items = products ? [...products.values()] : visibleCatalogProducts
+  const matches = items.filter(item => {
+    const text = [item.name, item.brand, item.article ?? productArticle(item.id)].join(' ').toLowerCase().replaceAll('ё', 'е')
+    return words.every(word => text.includes(word))
+  }).slice(0, 5)
+  if (!matches.length) return null
+  return <div className="search-suggestions">
+    {matches.map(item => <a key={item.id} href={'/product?id=' + encodeURIComponent(item.id)}>
+      {item.image && <img src={item.image} alt="" />}
+      <span>{item.name}<small>{item.price} ₽</small></span>
+    </a>)}
+  </div>
+}
+
 function CountBadge({ count = 0 }) {
   return <span className="header-count"><span className="header-count-value">{count}</span></span>
 }
@@ -23,6 +43,7 @@ export default function Header({ catalog = false, account = false, favoritesPage
   const { count: cart, error: cartError } = useCartSummary()
   const { error: favoritesError } = useFavorites()
   const searchInput = useRef(null)
+  const [suggesting, setSuggesting] = useState(false)
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get('q') || '')
   const [showAuth, setShowAuth] = useState(() => /^\/account\/?$/.test(location.pathname) && !getSession())
 
@@ -60,7 +81,21 @@ export default function Header({ catalog = false, account = false, favoritesPage
             <a href="/about" aria-current={about ? 'page' : undefined} className="menu-link menu-link-wide">О нас</a>
           </div>
           <div className="header-actions" data-name="Input+ icons">
-            <form className="header-search" role="search" action="/catalog">
+            <form className="header-search" role="search" action="/catalog" autoComplete="off"
+              onFocus={() => setSuggesting(true)} onInput={() => setSuggesting(true)}
+              onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) setSuggesting(false)
+              }}
+              onKeyDown={event => {
+                if (event.key === 'Escape') setSuggesting(false)
+                if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                  const nodes = [searchInput.current, ...event.currentTarget.querySelectorAll('.search-suggestions a')]
+                  if (nodes.length < 2) return
+                  event.preventDefault()
+                  const direction = event.key === 'ArrowDown' ? 1 : -1
+                  nodes[(nodes.indexOf(event.target) + direction + nodes.length) % nodes.length].focus()
+                }
+              }}>
               <input ref={searchInput} className="header-search-hint" type="text" inputMode="search" name="q" placeholder="Поиск по товарам" aria-label="Поиск по товарам" value={query} onChange={event => setQuery(event.target.value)} />
               {query && (
                 <button type="button" className="header-search-clear" aria-label="Очистить поиск" onClick={clearSearch}>×</button>
@@ -70,6 +105,7 @@ export default function Header({ catalog = false, account = false, favoritesPage
                   <img alt="" className="image-fill" src={imgSearch} />
                 </span>
               </button>
+              {suggesting && query.trim() && <Suggestions query={query} />}
             </form>
             <div className="header-tools" data-name="Icons">
               <a href="/account" className="header-tool" aria-label="Личный кабинет" aria-current={account ? 'page' : undefined} onClick={openAccount}>

@@ -9,6 +9,10 @@
   height: 459px;
 }
 
+.catalog-breadcrumbs {
+  grid-column: 1 / -1;
+}
+
 .catalog-body {
   display: grid;
   grid-template-columns: 306px 966px;

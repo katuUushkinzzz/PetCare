@@ -141,6 +141,7 @@ export default function Catalog() {
     <div className="catalog-header"><Header key={query} catalog favorites={favorites.length} /></div>
     <PetCategories />
     <main className="catalog-body">
+      <nav className="catalog-breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> / <strong>Каталог</strong></nav>
       <aside className="filters">
         <div className="filter-heading"><strong>Фильтры</strong><button onClick={reset}>Сбросить</button></div>
         {filterGroups.map(([group, options], index) => {

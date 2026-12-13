@@ -4,7 +4,7 @@ import { needs, shelters } from './shelterNeeds'
 const needImages = new Map(needs.map(({ id, image }) => [id, image]))
 
 export default function useShelters(refreshKey = null) {
-  const [data, setData] = useState({ needs, shelters })
+  const [data, setData] = useState({ needs, shelters, loading: true })
 
   useEffect(() => {
     const controller = new AbortController()
@@ -25,6 +25,8 @@ export default function useShelters(refreshKey = null) {
         }
       } catch {
         // Keep the existing shelter page available in the offline prototype.
+      } finally {
+        if (!controller.signal.aborted) setData(current => ({ ...current, loading: false }))
       }
     }
     load()

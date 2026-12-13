@@ -8,6 +8,7 @@ import { createCartHandler } from './cart.js'
 import { createOrdersHandler } from './orders.js'
 import { createAdminOrdersHandler } from './admin-orders.js'
 import { listShelters } from './shelters.js'
+import { adminProducts } from './admin-products.js'
 import { productArticle } from '../src/productArticle.js'
 
 const pool = createPool()
@@ -75,6 +76,7 @@ const server = createServer(async (request, response) => {
   if (pathname === '/api/admin/orders' || pathname.startsWith('/api/admin/orders/')) {
     return handleAdminOrders(pathname, request, response, send)
   }
+  if (pathname === '/api/admin/products') return adminProducts(pool, request, response, send)
   if (pathname === '/api/shelters') {
     if (request.method === 'GET') return listShelters(pool, send)
     response.setHeader('Allow', 'GET')
@@ -128,12 +130,13 @@ const server = createServer(async (request, response) => {
     const catalogOnly = searchParams.get('scope') === 'catalog'
     const { rows } = catalogOnly ? await pool.query(
       `WITH ranked AS (
-         SELECT id, row_number() OVER (PARTITION BY category_id ORDER BY id) AS position
+         SELECT id, row_number() OVER (PARTITION BY category_id ORDER BY
+           (sku LIKE 'custom-%') DESC, CASE WHEN sku LIKE 'custom-%' THEN id END DESC, id) AS position
          FROM public.products
          WHERE is_active AND sku NOT LIKE 'help-%' AND sku NOT LIKE 'hit-%'
        )
        SELECT ${productFields} ${productTables} JOIN ranked ON ranked.id = p.id
-       WHERE ranked.position <= 5 ORDER BY p.id LIMIT 100`,
+       WHERE ranked.position <= 5 ORDER BY (p.sku LIKE 'custom-%') DESC, p.id LIMIT 100`,
     ) : await pool.query(
       `SELECT ${productFields} ${productTables} WHERE p.is_active AND p.sku NOT LIKE 'help-%' ORDER BY p.id`,
     )

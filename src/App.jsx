@@ -23,9 +23,11 @@ import ProductCard from './ProductCard'
 import { addToCart } from './cart'
 import useFavorites from './useFavorites'
 import { products } from './products'
+import useApiProducts from './useApiProducts'
 import './App.css'
 import './HeroArtwork.css'
 export default function App() {
+  const apiProducts = useApiProducts()
   const { favorites, toggleFavorite } = useFavorites()
   return (
     <div className="home-page" data-name="Главная страница">
@@ -195,7 +197,7 @@ export default function App() {
           Хиты продаж
         </p>
         <div className="bestsellers-grid" data-name="Cards">
-          {products.map(product => <ProductCard key={product.id} product={product} productId={'hit-' + product.id}
+          {products.map(product => <ProductCard key={product.id} product={apiProducts?.get('hit-' + product.id) ?? product} productId={'hit-' + product.id}
             favorite={favorites.includes('hit-' + product.id)}
             onFavorite={() => toggleFavorite('hit-' + product.id)}
             onAdd={() => addToCart('hit-' + product.id)} />)}

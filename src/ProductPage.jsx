@@ -7,6 +7,7 @@ import { parseProductId, productById } from './productById'
 import ProductCard from './ProductCard'
 import { productArticle } from './productArticle'
 import { visibleCatalogProducts } from './catalogProducts'
+import useApiProducts from './useApiProducts'
 import chevron from './assets/imgChevronRight.svg'
 import heart from './assets/imgHeart.svg'
 import filledHeart from './assets/imgHeartFilled.svg'
@@ -33,7 +34,8 @@ export default function ProductPage() {
   if (article != null) characteristics.unshift(['Артикул', article])
   const description = product?.description?.trim()
   const category = apiProduct?.category ?? localProduct?.category
-  const related = visibleCatalogProducts.filter(item => item.id !== id).sort((a, b) =>
+  const apiProducts = useApiProducts('catalog')
+  const related = (apiProducts ? [...apiProducts.values()] : visibleCatalogProducts).filter(item => item.id !== id).sort((a, b) =>
     Number(b.category === category) - Number(a.category === category),
   )
 

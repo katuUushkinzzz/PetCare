@@ -5,7 +5,7 @@ const statuses = {
   placed: 'Оформлен',
   assembling: 'Собирается',
   sent: 'Отправлен',
-  completed: 'Выполнен',
+  completed: 'Получен',
   cancelled: 'Отменён',
 }
 const date = new Intl.DateTimeFormat('ru-RU', { dateStyle: 'medium' })
@@ -77,6 +77,12 @@ export default function AccountOrders({ helpOnly = false }) {
                 {!helpOnly && <span>{statuses[order.status] ?? order.status}</span>}
               </div>
               <time dateTime={order.createdAt}>{date.format(new Date(order.createdAt))}</time>
+              {!helpOnly && order.status !== 'cancelled' && (
+                <ol className="order-steps" aria-label="Статус заказа">
+                  {['placed', 'assembling', 'sent', 'completed'].map(step =>
+                    <li key={step} aria-current={step === order.status ? 'step' : undefined}>{statuses[step]}</li>)}
+                </ol>
+              )}
               <ul>
                 {order.items.map((item, index) => <li key={item.sku + ':' + index}>
                   {item.shelter

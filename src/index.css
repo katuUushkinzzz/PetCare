@@ -104,6 +104,25 @@ a {
   text-decoration: none;
 }
 
+main nav[aria-label="Хлебные крошки"] {
+  color: var(--text);
+  font-size: 18px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+main nav[aria-label="Хлебные крошки"] a {
+  color: inherit;
+}
+
+main nav[aria-label="Хлебные крошки"] a:hover {
+  text-decoration: underline;
+}
+
+main nav[aria-label="Хлебные крошки"] :is(b, strong) {
+  font-weight: 700;
+}
+
 .page-top,
 .page-status {
   position: fixed;

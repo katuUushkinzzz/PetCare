@@ -137,7 +137,17 @@ export default function Account() {
     <div className="catalog-header"><Header account favorites={favorites.length} /></div>
     <main className="account-main">
       <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / <b>Личный кабинет</b></nav>
-      <h1>Личный кабинет</h1>
+      <div className="account-title-row">
+        <h1>Личный кабинет</h1>
+        {user.role === 'admin' && <details className="admin-menu">
+          <summary>Управление</summary>
+          <div className="admin-links">
+            <a href="/admin/orders">Управление заказами</a>
+            <a href="/admin/products">Управление товарами</a>
+            <a href="/admin/statistics">Статистика</a>
+          </div>
+        </details>}
+      </div>
       <div className="account-columns">
         <aside>
           <div className="account-identity">
@@ -148,7 +158,6 @@ export default function Account() {
             </div>
           </div>
           {tabs.map(([label, icon], i) => <button key={label} aria-current={tab === i ? 'page' : undefined} onClick={() => {setTab(i); setNotice('')}}><img src={icon} alt="" />{label}</button>)}
-          {user.role === 'admin' && <a className="account-admin-link" href="/admin/orders">Управление заказами</a>}
           <hr/><a className="exit-account" href="/" onClick={exit}><img src={exitIcon} alt="" />Выйти</a>
           {exitError && <p role="alert">{exitError}</p>}
         </aside>

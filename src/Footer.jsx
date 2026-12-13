@@ -58,9 +58,9 @@ export default function Footer() {
               <span className="footer-title-emphasis">и поддержка</span>
             </p>
             <div className="footer-help-links" data-name="Text">
-              <p className="footer-support-link">
+              <a className="footer-support-link" href="/faq">
                 Частые вопросы
-              </p>
+              </a>
             </div>
           </div>
           <div className="footer-contact-column" data-name="Text">
