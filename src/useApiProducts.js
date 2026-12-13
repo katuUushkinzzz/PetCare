@@ -40,7 +40,6 @@ export default function useApiProducts(scope) {
             tags: tags.filter(Boolean),
             createdAt,
             purchases: existing?.purchases ?? 0,
-            rating: existing?.rating ?? 0,
           }]
         })))
       } catch {

@@ -33,12 +33,14 @@ function parsePrice(value, fallback) {
   return /^\d+(?:[.,]\d{1,2})?$/.test(text) ? Number(text.replace(',', '.')) : NaN
 }
 
+const productNameOrder = new Intl.Collator('ru', { numeric: true, sensitivity: 'base' })
+
 const sorting = {
   'Подешевле': (a, b) => a.amount - b.amount,
   'Подороже': (a, b) => b.amount - a.amount,
   'Новинки': (a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0) || b.id - a.id,
   'Популярные': (a, b) => b.purchases - a.purchases,
-  'С высоким рейтингом': (a, b) => b.rating - a.rating,
+  'По названию (А–Я)': (a, b) => productNameOrder.compare(a.name, b.name),
 }
 
 export default function Catalog() {

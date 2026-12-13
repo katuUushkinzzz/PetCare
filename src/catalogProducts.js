@@ -101,7 +101,6 @@ const variantPhotos = import.meta.glob('./assets/catalog-variants/*.jpg', {
 })
 
 const purchases = [84, 36, 122, 57, 98, 44, 67, 105, 29, 73, 52, 93, 32, 61]
-const ratings = [4.6, 4.9, 4.5, 4.8, 4.7, 4.3, 5, 4.6, 4.8, 4.4, 4.7, 4.2, 4.5, 4.9]
 
 const variants = items.flatMap(item => (catalogVariants[item.id] ?? []).map((option, index) => ({
   ...item,
@@ -116,7 +115,6 @@ export const catalogProducts = [...items, ...variants].map((item, index) => ({
     products.find(product => product.id === item.imageId)?.image,
   price: item.amount.toLocaleString('ru-RU'),
   purchases: purchases[index] ?? 10 + (index * 37) % 120,
-  rating: ratings[index] ?? 4.5,
   tags: [item.category, item.brand, 'Товары в наличии'].filter(Boolean),
 }))
 
