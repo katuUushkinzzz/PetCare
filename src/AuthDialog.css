@@ -1,4 +1,5 @@
 .auth-dialog {
+  zoom: calc(1600 / 1440);
   position: fixed;
   inset: 0;
   margin: auto;
