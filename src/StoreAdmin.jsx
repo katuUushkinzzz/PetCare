@@ -16,6 +16,43 @@ async function request(path, options) {
   return data
 }
 
+function FeaturedShelterEditor({ shelters }) {
+  const [saved, setSaved] = useState(String(shelters.find(item => item.featured)?.id ?? ''))
+  const [selected, setSelected] = useState(saved)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function save(event) {
+    event.preventDefault()
+    setBusy(true)
+    setError('')
+    try {
+      await request('/api/admin/featured-shelter', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ shelterId: selected || null }),
+      })
+      setSaved(selected)
+      notify('Приют для корзины обновлён')
+    } catch (issue) {
+      setError(issue.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <form className="store-editor featured-shelter-editor" onSubmit={save}>
+    <label>Актуальный приют в корзине
+      <select value={selected} disabled={busy} onChange={event => setSelected(event.target.value)}>
+        <option value="">Автоматически по доступным потребностям</option>
+        {shelters.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select>
+    </label>
+    <button disabled={busy || selected === saved}>{busy ? 'Сохраняем…' : 'Сохранить приют'}</button>
+    {error && <p role="alert">{error}</p>}
+  </form>
+}
+
 function ProductEditor({ data }) {
   const [products, setProducts] = useState(data.products)
   const [selected, setSelected] = useState('')
@@ -97,8 +134,9 @@ export default function StoreAdmin() {
     if (!admin) return
     const controller = new AbortController()
     const options = { signal: controller.signal }
-    Promise.all([request('/api/admin/products', options), stats ? [] : request('/api/products', options)])
-      .then(([info, products]) => setData({ ...info, products }))
+    Promise.all([request('/api/admin/products', options), stats ? [] : request('/api/products', options),
+      stats ? {} : request('/api/shelters', options)])
+      .then(([info, products, { shelters }]) => setData({ ...info, products, shelters }))
       .catch(() => {
         if (!controller.signal.aborted) setError('Не удалось загрузить данные. Обновите страницу.')
       })
@@ -119,7 +157,10 @@ export default function StoreAdmin() {
       {!admin ? <p>Нужны права администратора</p> : error ? <p role="alert">{error}</p> :
         !data ? <p role="status">Загружаем данные…</p> : stats ?
           <dl className="store-metrics">{metrics.map(([label, value]) =>
-            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <ProductEditor data={data} />}
+            <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl> : <>
+              <FeaturedShelterEditor shelters={data.shelters} />
+              <ProductEditor data={data} />
+            </>}
     </main>
     <Footer />
   </div>

@@ -43,6 +43,10 @@ export default function Cart() {
   const [orderNumber, setOrderNumber] = useState(null)
   const { shelters, needs } = useShelters(orderNumber)
   const selectedNeeds = needs.filter(need => cart[need.id] > 0)
+  const featured = shelters.find(shelter => shelter.featured)
+  const openNeeds = needs.filter(need => (need.available ?? available) > 0)
+  const suggestion = openNeeds.find(need => need.shelter === featured?.id) ?? openNeeds[0]
+  const displayedNeeds = selectedNeeds.length ? selectedNeeds : [suggestion].filter(Boolean)
   const help = selectedNeeds.reduce((sum, need) => sum + cart[need.id], 0)
   const helpTotal = selectedNeeds.reduce((sum, need) => sum + cart[need.id] * need.price, 0)
   const [otherRecipient, setOtherRecipient] = useState(false)
@@ -162,7 +166,7 @@ export default function Cart() {
         <section className="cart-help" id="shelter-needs">
           <h2>Помощь приютам <img src={heartOutline} alt="" width="27" height="27" /></h2>
           <p>Добавьте товары, которые сейчас нужны животным из приютов.</p>
-          {(selectedNeeds.length ? selectedNeeds : needs.slice(0, 1)).map(need => <div className="cart-shelter" key={need.id}>
+          {displayedNeeds.map(need => <div className="cart-shelter" key={need.id}>
             <h3>{shelters.find(shelter => shelter.id === need.shelter)?.name}</h3>
             <div className="cart-need">
               <div className="cart-image">

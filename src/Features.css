@@ -189,6 +189,17 @@
   margin: 0;
 }
 
+.featured-shelter-editor {
+  display: grid;
+  gap: 12px;
+  margin-bottom: 32px;
+}
+
+.featured-shelter-editor button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .store-editor label {
   display: grid;
   gap: 6px;

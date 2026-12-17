@@ -7,7 +7,7 @@ import { createFavoritesHandler } from './favorites.js'
 import { createCartHandler } from './cart.js'
 import { createOrdersHandler } from './orders.js'
 import { createAdminOrdersHandler } from './admin-orders.js'
-import { listShelters } from './shelters.js'
+import { listShelters, setFeaturedShelter } from './shelters.js'
 import { adminProducts } from './admin-products.js'
 import { productArticle } from '../src/productArticle.js'
 
@@ -77,6 +77,7 @@ const server = createServer(async (request, response) => {
     return handleAdminOrders(pathname, request, response, send)
   }
   if (pathname === '/api/admin/products') return adminProducts(pool, request, response, send)
+  if (pathname === '/api/admin/featured-shelter') return setFeaturedShelter(pool, request, send)
   if (pathname === '/api/shelters') {
     if (request.method === 'GET') return listShelters(pool, send)
     response.setHeader('Allow', 'GET')
