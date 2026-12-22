@@ -157,6 +157,11 @@
   background: transparent;
 }
 
+.account-main input:is(:autofill, :-webkit-autofill) {
+  box-shadow: inset 0 0 0 100px var(--background);
+  -webkit-text-fill-color: var(--muted);
+}
+
 .account-edit {
   text-align: right;
   border-top: 1px solid #ddd8ce;
