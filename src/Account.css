@@ -59,9 +59,68 @@
   font-size: 20px;
 }
 
-.account-identity img {
+.account-avatar {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.account-avatar summary {
+  display: grid;
+  place-items: center;
   width: 50px;
   height: 50px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--background);
+  font-weight: 600;
+  cursor: pointer;
+  list-style: none;
+}
+
+.account-avatar summary::-webkit-details-marker {
+  display: none;
+}
+
+.account-avatar img {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.account-avatar-options {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 8px);
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 44px);
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--product-placeholder);
+  border-radius: 14px;
+  background: var(--background);
+  box-shadow: 0 8px 20px rgb(45 58 58 / 12%);
+}
+
+.account-main .account-avatar-options button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: var(--product-placeholder);
+  color: var(--text);
+}
+
+.account-main .account-avatar-options button:hover,
+.account-main .account-avatar-options button[aria-pressed="true"] {
+  border-color: var(--green);
+}
+
+.account-main .account-avatar-options .account-avatar-circle {
+  background: var(--accent);
 }
 
 .account-main small {

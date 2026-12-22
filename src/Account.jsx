@@ -9,7 +9,7 @@ import userIcon from './assets/profile-user.svg'
 import orderIcon from './assets/profile-orders.svg'
 import helpIcon from './assets/profile-heart.svg'
 import exitIcon from './assets/profile-exit.svg'
-import avatar from './assets/profile-avatar.svg'
+import AccountAvatar from './AccountAvatar'
 import paw from './assets/profile-paw.svg'
 import './Account.css'
 
@@ -151,7 +151,7 @@ export default function Account() {
       <div className="account-columns">
         <aside>
           <div className="account-identity">
-            <img src={avatar} alt="" />
+            <AccountAvatar key={user.id} userId={user.id} name={account?.profile.firstName || user.firstName} />
             <div>
               <b>{account?.profile.firstName || user.firstName}</b>
               <small>{user.role === 'admin' ? 'Администратор' : 'Покупатель'}</small>
