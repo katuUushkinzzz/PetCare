@@ -1,4 +1,5 @@
 import { findSessionUser, readJson } from './auth.js'
+import { maxProductQuantity, quantityLimitMessage } from '../src/cartLimits.js'
 import { isValidEmail, normalizePhone } from '../src/contactValidation.js'
 
 const personalPaymentMethods = ['cash', 'online', 'sbp']
@@ -34,6 +35,7 @@ async function repeatOrder(pool, userId, orderId, send) {
          FROM public.order_items WHERE order_id = $1 AND need_id IS NULL GROUP BY product_id
        ), available AS (
          SELECT p.id, GREATEST(0, LEAST(r.quantity,
+           $3::integer - COALESCE(c.quantity, 0),
            COALESCE(s.quantity - s.reserved_quantity, 2147483647) - COALESCE(c.quantity, 0)
          ))::integer AS quantity
          FROM requested AS r
@@ -49,7 +51,7 @@ async function repeatOrder(pool, userId, orderId, send) {
        )
        SELECT COALESCE(SUM(a.quantity), 0)::text AS added,
               (SELECT COALESCE(SUM(quantity), 0) FROM requested)::text AS requested
-       FROM added JOIN available AS a ON a.id = added.product_id`, [orderId, cart.id],
+       FROM added JOIN available AS a ON a.id = added.product_id`, [orderId, cart.id, maxProductQuantity],
     )
     await client.query('COMMIT')
     return send(200, result)
@@ -146,6 +148,10 @@ export function createOrdersHandler(pool) {
         if (!lines.length || lines.some(line => !line.is_active)) {
           await client.query('ROLLBACK')
           return send(409, { error: 'Корзина пуста или в ней есть недоступный товар' })
+        }
+        if (lines.some(line => line.needId === null && line.quantity > maxProductQuantity)) {
+          await client.query('ROLLBACK')
+          return send(409, { error: quantityLimitMessage })
         }
         const hasPersonal = lines.some(line => line.needId === null)
         if (hasPersonal && (!city || !street || !personalPaymentMethods.includes(data.payment))) {

@@ -53,6 +53,51 @@ function FeaturedShelterEditor({ shelters }) {
   </form>
 }
 
+function NeedEditor({ shelters, products }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  async function save(event) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const values = Object.fromEntries(new FormData(form))
+    setError('')
+    setBusy(true)
+    try {
+      await request('/api/admin/shelter-needs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...values, quantity: Number(values.quantity) }),
+      })
+      form.reset()
+      notify('Потребность добавлена')
+    } catch (issue) {
+      setError(issue.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return <form onSubmit={save}>
+    <h2>Актуальные потребности</h2>
+    <fieldset disabled={busy}>
+      <label>Приют<select name="shelterId" required>
+        <option value="">Выберите приют</option>
+        {shelters.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+      </select></label>
+      <label>Количество упаковок<input name="quantity" type="number" min="1" max="2147483647" required /></label>
+      <label style={{ gridColumn: '1 / -1' }}>Товар для приюта<select name="sku" required>
+        <option value="">Выберите товар</option>
+        {products.map(item => <option key={item.sku} value={item.sku}>{item.name} · {item.article}</option>)}
+      </select></label>
+      <button type="submit">{busy ? 'Добавляем…' : 'Добавить потребность'}</button>
+      <a href="/shelter-help#needs">К списку помощи →</a>
+    </fieldset>
+    {error && <p role="alert">{error}</p>}
+  </form>
+}
+
 function ProductEditor({ data }) {
   const [products, setProducts] = useState(data.products)
   const [selected, setSelected] = useState('')
@@ -88,6 +133,8 @@ function ProductEditor({ data }) {
   }
 
   return <div className="store-editor">
+    <NeedEditor shelters={data.shelters} products={products} />
+    <h2>Каталог товаров</h2>
     <label>Товар
       <select value={selected} disabled={busy} onChange={event => {
         setSelected(event.target.value)

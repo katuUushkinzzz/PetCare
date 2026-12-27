@@ -1,5 +1,6 @@
 import { findSessionUser, readJson } from './auth.js'
 import { needCartKey } from './shelters.js'
+import { maxProductQuantity, quantityLimitMessage } from '../src/cartLimits.js'
 
 export function createCartHandler(pool) {
   return async function handleCart(path, request, response, send) {
@@ -74,6 +75,10 @@ export function createCartHandler(pool) {
            AND need_id IS NOT DISTINCT FROM $3::bigint`, [cart.id, product.id, needId],
         )
         const quantity = removing ? 0 : Math.max(0, (line?.quantity ?? 0) + change)
+        if (!needId && effectiveChange > 0 && quantity > maxProductQuantity) {
+          await client.query('ROLLBACK')
+          return send(409, { error: quantityLimitMessage })
+        }
         if (needId && effectiveChange > 0 && quantity > product.available) {
           await client.query('ROLLBACK')
           return send(409, { error: 'Для этой потребности доступно меньше упаковок' })

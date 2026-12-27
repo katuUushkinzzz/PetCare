@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
 import { available, updateHelp } from './shelterNeeds'
+import { maxProductQuantity, quantityLimitMessage } from './cartLimits'
 import useShelters from './useShelters'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
 import useApiProducts from './useApiProducts'
-import { useCart, changeQuantity, removeFromCart, refreshCart } from './cart'
+import { useCart, changeQuantity, removeFromCart, removeHelpFromCart, refreshCart } from './cart'
 import { getSession } from './auth'
 import { emailFormatHint, isValidEmail, normalizePhone, phoneFormatHint } from './contactValidation'
 import { productById, parseProductId } from './productById'
@@ -46,7 +47,11 @@ export default function Cart() {
   const featured = shelters.find(shelter => shelter.featured)
   const openNeeds = needs.filter(need => (need.available ?? available) > 0)
   const suggestion = openNeeds.find(need => need.shelter === featured?.id) ?? openNeeds[0]
-  const displayedNeeds = selectedNeeds.length ? selectedNeeds : [suggestion].filter(Boolean)
+  const user = getSession()
+  const hideKey = 'petcare.hideHelp.' + (user?.id ?? 'guest')
+  const [hidden, setHidden] = useState(() => localStorage.getItem(hideKey) === '1')
+  const [removingHelp, setRemovingHelp] = useState(false)
+  const displayedNeeds = selectedNeeds.length || hidden || !suggestion ? selectedNeeds : [suggestion]
   const help = selectedNeeds.reduce((sum, need) => sum + cart[need.id], 0)
   const helpTotal = selectedNeeds.reduce((sum, need) => sum + cart[need.id] * need.price, 0)
   const [otherRecipient, setOtherRecipient] = useState(false)
@@ -55,7 +60,21 @@ export default function Cart() {
   const [fieldErrors, setFieldErrors] = useState({})
   const [placing, setPlacing] = useState(false)
   const requestKey = useRef(null)
-  const user = getSession()
+  function hideSuggestion(value) {
+    setHidden(value)
+    if (value) localStorage.setItem(hideKey, '1')
+    else localStorage.removeItem(hideKey)
+  }
+
+  async function dismissHelp(need) {
+    if (cart[need.id]) {
+      setRemovingHelp(true)
+      const removed = await removeHelpFromCart(need.needId)
+      setRemovingHelp(false)
+      if (!removed || selectedNeeds.length > 1) return
+    }
+    hideSuggestion(true)
+  }
   const lines = Object.entries(cart).flatMap(([id, quantity]) => {
     const productId = parseProductId(id)
     const product = apiProducts?.get(productId) ?? productById.get(productId)
@@ -65,10 +84,11 @@ export default function Cart() {
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0)
   const missingPrice = lines.some(line => line.price == null)
   const hasPersonal = lines.length > 0
+  const hasItems = hasPersonal || help > 0
 
   async function placeOrder(event) {
     event.preventDefault()
-    if (placing || !user || (!hasPersonal && !help) || missingPrice) return
+    if (placing || !user || !hasItems || missingPrice) return
 
     const form = event.currentTarget
     const data = Object.fromEntries(new FormData(form))
@@ -128,9 +148,12 @@ export default function Cart() {
       <div className="cart-layout">
         <section>
         <section className="cart-purchases" aria-labelledby="cart-purchases-title">
-        <h2 id="cart-purchases-title">Покупки</h2>
+        <div className="cart-purchases-heading">
+          <h2 id="cart-purchases-title">Покупки</h2>
+          {user && !lines.length && <a href="/catalog">В каталог ›</a>}
+        </div>
         {!lines.length && <p className="cart-empty">
-          {user ? <>В корзине пока нет товаров. <a href="/catalog">В каталог ›</a></> :
+          {user ? 'В корзине пока нет товаров.' :
             <><a href="/account">Войдите или зарегистрируйтесь</a>, чтобы добавлять товары в корзину.</>}
         </p>}
         <ul className="cart-items">{lines.map(({id, product, price, quantity}) =>
@@ -147,9 +170,10 @@ export default function Cart() {
               <div className="cart-quantity" role="group" aria-label={`Количество: ${product.name}`}>
                 <button type="button" aria-label="Уменьшить количество" disabled={placing || quantity === 1} onClick={() => changeQuantity(id, -1)}>−</button>
                 <span aria-live="polite">{quantity}</span>
-                <button type="button" aria-label="Увеличить количество" disabled={placing} onClick={() => changeQuantity(id, 1)}>+</button>
+                <button type="button" aria-label="Увеличить количество" disabled={placing || quantity >= maxProductQuantity} onClick={() => changeQuantity(id, 1)}>+</button>
               </div>
               <strong className="cart-price">{price != null ? formatPrice(price * quantity) : 'Цена не указана'}</strong>
+              {quantity > maxProductQuantity && <small>{quantityLimitMessage}</small>}
             </div>
             <div className="cart-item-actions">
               <button type="button" aria-pressed={favorites.includes(parseProductId(id))}
@@ -170,6 +194,11 @@ export default function Cart() {
           <h2>Помощь приютам <img src={heartOutline} alt="" width="27" height="27" /></h2>
           <p>Добавьте товары, которые сейчас нужны животным из приютов.</p>
           {displayedNeeds.map(need => <div className="cart-shelter" key={need.id}>
+            <button type="button" className="cart-hide-help"
+              disabled={placing || removingHelp || Boolean(cart[need.id] && !need.needId)}
+              aria-label={cart[need.id] ? 'Убрать из корзины: ' + need.name : 'Скрыть рекомендацию'}
+              title={cart[need.id] ? 'Убрать из корзины' : 'Скрыть рекомендацию'}
+              onClick={() => dismissHelp(need)}>×</button>
             <h3>{shelters.find(shelter => shelter.id === need.shelter)?.name}</h3>
             <div className="cart-need">
               <div className="cart-image">
@@ -191,6 +220,8 @@ export default function Cart() {
               </div>
             </div>
             </div>)}
+          {hidden && !help && suggestion && <button className="cart-show-help" type="button"
+            onClick={() => hideSuggestion(false)}>Показать рекомендацию</button>}
           <a className="cart-choose" href="/shelter-help#needs">К списку помощи</a>
         </section>
         </section>
@@ -247,11 +278,11 @@ export default function Cart() {
             {help > 0 && <p>Товары для приютов будут зарезервированы. Онлайн-оплата не списывается.</p>}
             {!user && <p><a href="/account">Войдите в аккаунт</a>, чтобы оформить заказ.</p>}
           </div>}
-          {user && <button className="cart-submit" disabled={placing || (!hasPersonal && !help) || missingPrice}>
+          {user && hasItems && <button className="cart-submit" disabled={placing || removingHelp || missingPrice}>
             {placing ? 'Оформляем заказ…' : help && !hasPersonal ? 'Зарезервировать помощь' : 'Подтвердить заказ'}
           </button>}
           {checkoutError && <p role="alert">{checkoutError}</p>}
-          {orderNumber && <div className="cart-order-success">
+          {orderNumber && !hasItems && <div className="cart-order-success">
             <span className="cart-order-success-icon" aria-hidden="true">
               <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
                 <path d="m3.5 8 3 3 6-6" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />

@@ -52,10 +52,8 @@ export default function Footer() {
             </div>
           </div>
           <div className="footer-contact-column" data-name="Text">
-            <p className="footer-support-title" style={{ fontVariationSettings: '"CTGR" 0, "wdth" 100' }}>
-              <span className="footer-title-emphasis">Помощь</span>
-              <span className="footer-title-space">{` `}</span>
-              <span className="footer-title-emphasis">и поддержка</span>
+            <p className="footer-heading">
+              Помощь и поддержка
             </p>
             <div className="footer-help-links" data-name="Text">
               <a className="footer-support-link" href="/faq">

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import Header from './Header'
 import Footer from './Footer'
 import useFavorites from './useFavorites'
-import { addToCart, changeQuantity } from './cart'
+import { addToCart, changeQuantity, useCart } from './cart'
+import { maxProductQuantity, quantityLimitMessage } from './cartLimits'
 import { parseProductId, productById } from './productById'
 import ProductCard from './ProductCard'
 import { productArticle } from './productArticle'
@@ -20,8 +21,11 @@ export default function ProductPage() {
   const localProduct = productById.get(id)
   const product = apiProduct ?? localProduct
   const { favorites, toggleFavorite } = useFavorites()
-  const [added, setAdded] = useState(0)
-  const [quantity, setQuantity] = useState(1)
+  const cart = useCart()
+  const added = cart[id] ?? 0
+  const remaining = Math.max(0, maxProductQuantity - added)
+  const [requested, setQuantity] = useState(1)
+  const quantity = Math.min(requested, remaining)
   const [first, setFirst] = useState(0)
   const [activePhoto, setActivePhoto] = useState(0)
   const isFavorite = favorites.includes(id)
@@ -93,19 +97,20 @@ export default function ProductPage() {
               </div>
               <div className="product-page-actions">
                 <div className="product-quantity" role="group" aria-label="Количество товара">
-                  <button type="button" aria-label="Уменьшить количество" disabled={quantity === 1} onClick={() => setQuantity(quantity - 1)}>−</button>
+                  <button type="button" aria-label="Уменьшить количество" disabled={quantity <= 1} onClick={() => setQuantity(quantity - 1)}>−</button>
                   <span aria-live="polite">{quantity}</span>
-                  <button type="button" aria-label="Увеличить количество" onClick={() => setQuantity(quantity + 1)}>+</button>
+                  <button type="button" aria-label="Увеличить количество" disabled={quantity >= remaining} onClick={() => setQuantity(quantity + 1)}>+</button>
                 </div>
-                <button type="button" className="product-page-buy" onClick={async () => {
-                  if (await changeQuantity(id, quantity)) setAdded(count => count + quantity)
+                <button type="button" className="product-page-buy" disabled={!remaining} onClick={async () => {
+                  if (await changeQuantity(id, quantity)) setQuantity(1)
                 }}>В корзину</button>
                 <button type="button" className="product-page-favorite" aria-label="В избранное"
                   aria-pressed={isFavorite} onClick={() => toggleFavorite(id)}>
                   <img src={isFavorite ? filledHeart : heart} alt="" width="20" height="20" />
                 </button>
               </div>
-              {added > 0 && <p className="product-page-notice" role="status">Добавлено: {added} шт. <a href="/cart">Перейти в корзину</a></p>}
+              {quantity === remaining && <p className="product-page-notice">{quantityLimitMessage}</p>}
+              {added > 0 && <p className="product-page-notice" role="status">В корзине: {added} шт. <a href="/cart">Перейти в корзину</a></p>}
             </div>
           </article>
           <section className="product-page-section"><h2>О товаре</h2>

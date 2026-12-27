@@ -10,13 +10,31 @@ const passwordMismatchMessage = 'Пароли не совпадают'
 function PasswordField({ label, visibilityLabel = 'пароль', showLabel = true, ...inputProps }) {
   const id = useId()
   const [visible, setVisible] = useState(false)
+  const [hint, setHint] = useState('')
+
+  function validate(input) {
+    if (!input.value) {
+      setHint(input.name === 'confirmation' ? 'Повторите пароль' : 'Введите пароль')
+    } else {
+      setHint(input.value.length < input.minLength ? 'Минимум 8 символов' : '')
+    }
+  }
 
   return (
     <div className="auth-password-field">
       {showLabel && <label htmlFor={id}>{label}</label>}
       <div className="auth-password-control">
         <input {...inputProps} id={id} type={visible ? 'text' : 'password'}
-          aria-label={showLabel ? undefined : label} maxLength={128} required />
+          aria-label={showLabel ? undefined : label} maxLength={128} required
+          aria-invalid={hint ? true : undefined} aria-describedby={hint ? id + '-error' : undefined}
+          onInvalid={event => {
+            event.preventDefault()
+            validate(event.currentTarget)
+            if (event.currentTarget.form.querySelector('input:invalid') === event.currentTarget) {
+              event.currentTarget.focus()
+            }
+          }}
+          onChange={event => { if (hint) validate(event.currentTarget) }} />
         <button type="button" className="auth-password-toggle" aria-controls={id}
           aria-label={(visible ? 'Скрыть ' : 'Показать ') + visibilityLabel}
           onClick={() => setVisible(value => !value)}>
@@ -28,6 +46,7 @@ function PasswordField({ label, visibilityLabel = 'пароль', showLabel = tr
           </svg>
         </button>
       </div>
+      {hint && <span id={id + '-error'} className="auth-field-error" role="alert">{hint}</span>}
     </div>
   )
 }
@@ -37,6 +56,7 @@ export default function AuthDialog({ onDismiss, fromCart = false }) {
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
   const [emailError, setEmailError] = useState('')
+  const [nameError, setNameError] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const creating = mode === 'register'
@@ -49,6 +69,7 @@ export default function AuthDialog({ onDismiss, fromCart = false }) {
   }, [])
 
   function changeMode(next) {
+    setNameError(false)
     setError('')
     setEmailError('')
     setMode(next)
@@ -80,8 +101,13 @@ export default function AuthDialog({ onDismiss, fromCart = false }) {
 
   return (
     <dialog ref={dialog} className={`auth-dialog auth-dialog--${mode}`} aria-labelledby="auth-title"
-      onCancel={event => { event.preventDefault(); if (!busy) onDismiss() }}
-      onClick={event => { if (!busy && event.target === event.currentTarget) onDismiss() }}>
+      onCancel={event => {
+        event.preventDefault()
+        if (!creating && !busy) onDismiss()
+      }}
+      onClick={event => {
+        if (!creating && !busy && event.target === event.currentTarget) onDismiss()
+      }}>
       <div className="auth-panel">
         {mode !== 'login' && (
           <button className="auth-back" type="button" aria-label="Назад ко входу" disabled={busy} onClick={() => changeMode('login')}>
@@ -99,7 +125,17 @@ export default function AuthDialog({ onDismiss, fromCart = false }) {
           <p className="auth-recovery">Восстановление пароля по почте пока недоступно.</p>
         ) : (
           <form key={mode} className="auth-form" onSubmit={submit}>
-            {creating && <label>Имя<input name="firstName" placeholder="Введите имя" autoComplete="given-name" maxLength={100} required autoFocus /></label>}
+            {creating && <label>Имя
+              <input name="firstName" placeholder="Введите имя" autoComplete="given-name" maxLength={100} required autoFocus
+                aria-invalid={nameError || undefined} aria-describedby={nameError ? 'auth-name-error' : undefined}
+                onInvalid={event => {
+                  event.preventDefault()
+                  setNameError(true)
+                  event.currentTarget.focus()
+                }}
+                onChange={() => setNameError(false)} />
+              {nameError && <span id="auth-name-error" className="auth-field-error" role="alert">Введите имя</span>}
+            </label>}
             <label>{creating && 'Электронная почта'}
               <input type="email" name="email" aria-label="Электронная почта" placeholder={creating ? 'Введите почту' : 'Почта'}
                 autoComplete="email" required autoFocus={!creating} value={email}
@@ -107,7 +143,9 @@ export default function AuthDialog({ onDismiss, fromCart = false }) {
                 onInvalid={event => {
                   event.preventDefault()
                   setEmailError(event.currentTarget.validity.valueMissing ? 'Введите почту' : 'Проверьте адрес почты, например name@example.com')
-                  event.currentTarget.focus()
+                  if (event.currentTarget.form.querySelector('input:invalid') === event.currentTarget) {
+                    event.currentTarget.focus()
+                  }
                 }}
                 onChange={event => { setEmail(event.target.value); setEmailError('') }} />
               {emailError && <span id="auth-email-error" className="auth-field-error" role="alert">{emailError}</span>}

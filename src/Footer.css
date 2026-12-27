@@ -148,29 +148,6 @@
   flex-shrink: 0;
 }
 
-.footer-support-title {
-  word-break: break-word;
-  font-family: 'Poppins',sans-serif;
-  font-weight: 600;
-  line-height: 0;
-  overflow: hidden;
-  position: relative;
-  flex-shrink: 0;
-  color: var(--text);
-  font-size: 16px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.footer-title-emphasis {
-  line-height: normal;
-}
-
-.footer-title-space {
-  font-family: 'Montserrat Variable',sans-serif;
-  line-height: normal;
-}
-
 .footer-support-link {
   word-break: break-word;
   font-family: 'Montserrat Variable',sans-serif;

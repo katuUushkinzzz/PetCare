@@ -9,12 +9,13 @@ import './ShelterHelp.css'
 
 function NeedCard({ need, reserved, shelterName }) {
   const [count, setCount] = useState(1)
-  const remaining = Math.max(0, (need.available ?? available) - reserved)
+  const availableUnits = need.available ?? available
+  const remaining = Math.max(0, availableUnits - reserved)
   const selected = Math.min(count, remaining)
   const received = need.received ?? 8
   const goal = need.goal ?? 20
   const confirmedReserve = need.reserved ?? 4
-  const progress = Math.min(goal, received + confirmedReserve + reserved)
+  const progress = Math.min(goal, received + confirmedReserve)
   const percent = Math.round(progress / goal * 100)
   return <article className="need-card">
     <div className="need-image">
@@ -23,12 +24,12 @@ function NeedCard({ need, reserved, shelterName }) {
     <div className="need-details">
       <strong>{need.name}</strong>
       <p className="need-price">{need.price} ₽ / шт.</p>
-      <div className="need-progress"><span>Получено {received} из {goal} уп.</span><span title="С учётом резерва и корзины">{percent}%</span></div>
+      <div className="need-progress"><span>Собрано {progress} из {goal} уп.</span><span title="С учётом резерва по оформленной помощи">{percent}%</span></div>
       <div className="need-progress-track" role="progressbar" aria-label="Прогресс потребности приюта"
         aria-valuenow={progress} aria-valuemax={goal}>
         <div className="need-progress-fill" style={{ width: `${percent}%` }} />
       </div>
-      <small>Зарезервировано {confirmedReserve} уп.<br />Доступно {remaining} уп.</small>
+      <small>Получено {received} уп. · Зарезервировано {confirmedReserve} уп.<br />Доступно {availableUnits} уп.</small>
       {(shelterName || need.demo) && (
         <small className="need-shelter">{[shelterName, need.demo && 'Пример потребности'].filter(Boolean).join(' · ')}</small>
       )}

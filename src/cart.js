@@ -68,6 +68,10 @@ export function removeFromCart(id) {
   return updateQuantity('/items/' + encodeURIComponent(id), { remove: true })
 }
 
+export function removeHelpFromCart(needId) {
+  return updateQuantity('/needs/' + needId, { remove: true })
+}
+
 export async function changeHelpQuantity(need, change) {
   if (!change) return
   if (!getSession()) {
