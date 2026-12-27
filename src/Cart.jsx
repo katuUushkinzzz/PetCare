@@ -129,7 +129,10 @@ export default function Cart() {
         <section>
         <section className="cart-purchases" aria-labelledby="cart-purchases-title">
         <h2 id="cart-purchases-title">Покупки</h2>
-        {!lines.length && <p className="cart-empty">В корзине пока нет товаров. <a href="/catalog">В каталог ›</a></p>}
+        {!lines.length && <p className="cart-empty">
+          {user ? <>В корзине пока нет товаров. <a href="/catalog">В каталог ›</a></> :
+            <><a href="/account">Войдите или зарегистрируйтесь</a>, чтобы добавлять товары в корзину.</>}
+        </p>}
         <ul className="cart-items">{lines.map(({id, product, price, quantity}) =>
           <li key={id} className="cart-item">
             <div className="cart-image">

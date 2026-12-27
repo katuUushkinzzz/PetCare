@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import useApiProducts from './useApiProducts'
 import { visibleCatalogProducts } from './catalogProducts'
 import { productArticle } from './productArticle'
@@ -11,7 +11,7 @@ import imgAccountIcon1 from './assets/imgAccountIcon1.svg'
 import activeProfile from './assets/profile-active.svg'
 import imgVector from './assets/imgVector.svg'
 import activeHeart from './assets/favorites-active.svg'
-import { useCartSummary } from './cart'
+import { cartSignInEvent, useCartSummary } from './cart'
 import useFavorites from './useFavorites'
 import imgCartIcon1 from './assets/imgCartIcon1.svg'
 import imgPhone from './assets/imgPhone.svg'
@@ -45,17 +45,23 @@ export default function Header({ catalog = false, account = false, favoritesPage
   const searchInput = useRef(null)
   const [suggesting, setSuggesting] = useState(false)
   const [query, setQuery] = useState(() => new URLSearchParams(location.search).get('q') || '')
-  const [showAuth, setShowAuth] = useState(() => /^\/account\/?$/.test(location.pathname) && !getSession())
+  const [authSource, setAuthSource] = useState(() => /^\/account\/?$/.test(location.pathname) && !getSession() ? 'account' : null)
+
+  useEffect(() => {
+    const openCartSignIn = () => setAuthSource('cart')
+    window.addEventListener(cartSignInEvent, openCartSignIn)
+    return () => window.removeEventListener(cartSignInEvent, openCartSignIn)
+  }, [])
 
   function openAccount(event) {
     if (getSession()) return
     event.preventDefault()
-    setShowAuth(true)
+    setAuthSource('account')
   }
 
   function dismissAuth() {
     if (/^\/account\/?$/.test(location.pathname)) history.replaceState(null, '', '/')
-    setShowAuth(false)
+    setAuthSource(null)
   }
 
   function clearSearch() {
@@ -155,7 +161,7 @@ export default function Header({ catalog = false, account = false, favoritesPage
           </div>
         </div>
         {(cartError || favoritesError) && <p className="header-favorites-error" role="alert">{cartError || favoritesError}</p>}
-        {showAuth && <AuthDialog onDismiss={dismissAuth} />}
+        {authSource && <AuthDialog fromCart={authSource === 'cart'} onDismiss={dismissAuth} />}
     </header>
   )
 }

@@ -32,7 +32,7 @@ function PasswordField({ label, visibilityLabel = 'пароль', showLabel = tr
   )
 }
 
-export default function AuthDialog({ onDismiss }) {
+export default function AuthDialog({ onDismiss, fromCart = false }) {
   const dialog = useRef(null)
   const [mode, setMode] = useState('login')
   const [email, setEmail] = useState('')
@@ -70,7 +70,8 @@ export default function AuthDialog({ onDismiss }) {
     try {
       if (creating) await register({ firstName, email, password })
       else await signIn({ email, password, remember: data.has('remember') })
-      location.assign(/^\/account\/?$/.test(location.pathname) ? '/account' + location.search : '/account')
+      if (fromCart) location.reload()
+      else location.assign(/^\/account\/?$/.test(location.pathname) ? '/account' + location.search : '/account')
     } catch (issue) {
       setError(issue.message)
       setBusy(false)
@@ -91,6 +92,9 @@ export default function AuthDialog({ onDismiss }) {
           <img src={creating ? registerCloseIcon : loginCloseIcon} width="20" height="20" alt="" />
         </button>
         <h2 id="auth-title">{creating ? 'Создать аккаунт' : recovering ? 'Восстановление пароля' : 'ВХОД'}</h2>
+        {fromCart && !creating && !recovering && <p className="auth-cart-hint">
+          Войдите или зарегистрируйтесь, чтобы добавлять товары в корзину.
+        </p>}
         {recovering ? (
           <p className="auth-recovery">Восстановление пароля по почте пока недоступно.</p>
         ) : (

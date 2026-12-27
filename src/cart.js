@@ -3,23 +3,11 @@ import { getSession } from './auth'
 import { notify } from './notify'
 
 const key = 'petcare.cart'
+export const cartSignInEvent = 'petcare:cart-sign-in'
+const guestCart = JSON.stringify({ items: {}, error: '' })
 let accountCart = { items: {}, loaded: false, error: '' }
 let loading
 let updates = Promise.resolve()
-
-function readLocal(storageKey) {
-  try { return JSON.parse(localStorage.getItem(storageKey)) || {} }
-  catch { return {} }
-}
-
-function changeLocal(storageKey, id, change) {
-  const items = readLocal(storageKey)
-  const quantity = (items[id] || 0) + change
-  if (quantity > 0) items[id] = quantity
-  else delete items[id]
-  localStorage.setItem(storageKey, JSON.stringify(items))
-  window.dispatchEvent(new Event(key))
-}
 
 function updateAccount(next) {
   accountCart = { ...accountCart, ...next }
@@ -51,14 +39,14 @@ function loadAccountCart() {
 
 export function changeQuantity(id, change) {
   if (!change) return Promise.resolve(false)
-  if (!getSession()) {
-    changeLocal(key, id, change)
-    return Promise.resolve(true)
-  }
   return updateQuantity('/items/' + encodeURIComponent(id), { change })
 }
 
 function updateQuantity(path, data) {
+  if (!getSession()) {
+    window.dispatchEvent(new Event(cartSignInEvent))
+    return Promise.resolve(false)
+  }
   updates = updates.then(async () => {
     if (!await loadAccountCart()) return false
     try {
@@ -77,14 +65,14 @@ function updateQuantity(path, data) {
 }
 
 export function removeFromCart(id) {
-  if (getSession()) return updateQuantity('/items/' + encodeURIComponent(id), { remove: true })
-  return changeQuantity(id, -(readLocal(key)[id] || 0))
+  return updateQuantity('/items/' + encodeURIComponent(id), { remove: true })
 }
 
 export async function changeHelpQuantity(need, change) {
   if (!change) return
   if (!getSession()) {
-    changeLocal(key, need.id, change)
+    window.dispatchEvent(new Event(cartSignInEvent))
+    return
   } else if (need.needId) {
     if (!await updateQuantity('/needs/' + need.needId, { change })) return
   } else {
@@ -118,10 +106,8 @@ function subscribe(refresh) {
 }
 
 function cartSnapshot() {
-  const user = getSession()
-  return JSON.stringify(user
-    ? { items: accountCart.items, error: accountCart.error }
-    : { items: readLocal(key), error: '' })
+  if (!getSession()) return guestCart
+  return JSON.stringify({ items: accountCart.items, error: accountCart.error })
 }
 
 function useCartState() {
